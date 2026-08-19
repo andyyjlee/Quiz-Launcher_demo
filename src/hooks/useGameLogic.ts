@@ -248,7 +248,7 @@ export function useGameLogic({
   function answerByIndex(idx: number) {
     if (answeredRef.current) return
     const opt = options[idx]
-    if (!opt || opt.state === 'hint') return
+    if (!opt) return
     const currentItem = poolRef.current[orderRef.current[qIndexRef.current]]
     if (!currentItem) return
     const isCorrect = opt.text === getMeaning(currentItem, langRef.current)

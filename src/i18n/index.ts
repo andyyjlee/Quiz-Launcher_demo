@@ -71,6 +71,13 @@ const I18N: Record<Lang, Record<string, string>> = {
     'cat_i-adj': 'い형용사',
     'cat_na-adj': 'な형용사',
     cat_adverb: '부사',
+    quit_btn: '✕ 나가기',
+    quit_confirm: '정말 나가시겠어요?',
+    quit_confirm_sub: '현재 게임은 저장되지 않아요.',
+    quit_yes: '나가기',
+    quit_no: '계속하기',
+    new_high_banner: '🎉 신기록!',
+    new_high_sub: '최고 점수를 경신했어요!',
   },
   en: {
     landing_title: 'Quiz Launcher',
@@ -142,6 +149,13 @@ const I18N: Record<Lang, Record<string, string>> = {
     'cat_i-adj': 'i-Adjective',
     'cat_na-adj': 'na-Adjective',
     cat_adverb: 'Adverb',
+    quit_btn: '✕ Quit',
+    quit_confirm: 'Quit the game?',
+    quit_confirm_sub: "Progress won't be saved.",
+    quit_yes: 'Quit',
+    quit_no: 'Keep Playing',
+    new_high_banner: '🎉 New Record!',
+    new_high_sub: 'You set a new high score!',
   },
 }
 

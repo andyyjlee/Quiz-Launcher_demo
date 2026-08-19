@@ -6,19 +6,20 @@ import { useParticles } from '../../hooks/useParticles'
 import { useGameLogic } from '../../hooks/useGameLogic'
 import { saveProgress, saveScoreEntry, getProgress, addWrongWords, removeCorrectWords, REVIEW_LIST_ID } from '../../utils/storage'
 import Card from '../ui/Card'
-import BackButton from '../ui/BackButton'
 
 export default function GameScreen() {
   const {
     lang, currentList, selectedMode, timeLimitEnabled, infiniteLivesEnabled,
-    setScreen, setGameResult,
+    muted, setMuted, setScreen, setGameResult,
   } = useApp()
 
   const stageRef  = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [shakeClass, setShakeClass] = useState('')
   const [feverVisible, setFeverVisible] = useState(false)
+  const [confirmExit, setConfirmExit] = useState(false)
   const sound    = useSound()
+  sound.muted = muted
   const particles = useParticles(canvasRef, stageRef)
 
   // resize canvas
@@ -60,6 +61,7 @@ export default function GameScreen() {
   }) => {
     if (!currentList) return
     const progress = getProgress(currentList.id)
+    const prevHighScore = progress.highScore
     progress.plays += 1
     const newAchievements: string[] = []
 
@@ -99,6 +101,7 @@ export default function GameScreen() {
         timeLimit: result.timeLimitEnabled,
       })
     }
+    const isNewHighScore = !result.infiniteLivesEnabled && result.score > prevHighScore
     setGameResult({
       score: result.score,
       bestStreakRun: result.bestStreakRun,
@@ -107,6 +110,7 @@ export default function GameScreen() {
       timeLimitEnabled: result.timeLimitEnabled,
       infiniteLivesEnabled: result.infiniteLivesEnabled,
       newAchievements,
+      isNewHighScore,
     })
     setScreen('result')
   }, [currentList, lang, setGameResult, setScreen])
@@ -164,8 +168,43 @@ export default function GameScreen() {
   return (
     <div ref={stageRef} className={`w-full max-w-[440px] relative ${shakeClass}`}>
       <canvas ref={canvasRef} id="particleCanvas" />
-      {infiniteLivesEnabled && (
-        <BackButton onClick={() => setScreen('landing')} label={t('back', lang)} />
+
+      {/* 나가기 버튼 — 항상 표시 */}
+      <button
+        onClick={() => setConfirmExit(true)}
+        className="bg-white text-ink border-[3px] border-ink rounded-[8px] font-bold text-[0.78rem] px-3 py-[6px] cursor-pointer mb-3"
+        style={{ boxShadow: '3px 3px 0 #14181F' }}
+      >
+        {t('quit_btn', lang)}
+      </button>
+
+      {/* 나가기 확인 모달 */}
+      {confirmExit && (
+        <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/60 rounded-[20px]">
+          <div
+            className="bg-bg border-[3px] border-ink rounded-[16px] px-6 py-5 text-center w-[260px]"
+            style={{ boxShadow: '6px 6px 0 #14181F' }}
+          >
+            <div className="font-black text-[1rem] mb-1">{t('quit_confirm', lang)}</div>
+            <div className="text-[0.8rem] opacity-60 mb-5">{t('quit_confirm_sub', lang)}</div>
+            <div className="flex gap-3 justify-center">
+              <button
+                onClick={() => setScreen('landing')}
+                className="bg-danger text-white border-[3px] border-ink rounded-[8px] font-black text-[0.85rem] px-4 py-2 cursor-pointer"
+                style={{ boxShadow: '3px 3px 0 #14181F' }}
+              >
+                {t('quit_yes', lang)}
+              </button>
+              <button
+                onClick={() => setConfirmExit(false)}
+                className="bg-white text-ink border-[3px] border-ink rounded-[8px] font-black text-[0.85rem] px-4 py-2 cursor-pointer"
+                style={{ boxShadow: '3px 3px 0 #14181F' }}
+              >
+                {t('quit_no', lang)}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       <Card>
@@ -184,8 +223,17 @@ export default function GameScreen() {
         {/* HUD */}
         <div className="flex justify-between items-center mb-3">
           <div className="text-base tracking-widest">{hearts}</div>
-          <div className="font-black text-[0.92rem]">
-            {t('score_label', lang)} <span>{score}</span>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setMuted(!muted)}
+              className="text-[1.15rem] cursor-pointer opacity-60 hover:opacity-100 transition-opacity leading-none"
+              title={muted ? '소리 켜기' : '소리 끄기'}
+            >
+              {muted ? '🔇' : '🔊'}
+            </button>
+            <div className="font-black text-[0.92rem]">
+              {t('score_label', lang)} <span>{score}</span>
+            </div>
           </div>
         </div>
 
@@ -224,7 +272,7 @@ export default function GameScreen() {
               ref={el => { optionBtnsRef.current[i] = el }}
               onClick={() => answerByIndex(i)}
               className={`opt-btn ${opt.state}`}
-              disabled={answered || opt.state === 'hint'}
+              disabled={answered}
             >
               <span className="absolute top-[3px] left-[6px] text-[0.6rem] opacity-35">{i + 1}</span>
               {opt.text}

@@ -10,12 +10,15 @@ const WRONG_WORDS_KEY = 'vocabgame_wrongwords_v1'
 export const REVIEW_LIST_ID = 'review-wrong-words'
 
 // Settings
-export function loadSettings(): { lang: 'ko' | 'en' } {
-  try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? 'null') || { lang: 'ko' } }
-  catch { return { lang: 'ko' } }
+export function loadSettings(): { lang: 'ko' | 'en'; muted: boolean } {
+  try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? 'null') || { lang: 'ko', muted: false } }
+  catch { return { lang: 'ko', muted: false } }
 }
-export function saveSettings(s: { lang: 'ko' | 'en' }) {
-  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)) } catch { /* noop */ }
+export function saveSettings(s: Partial<{ lang: 'ko' | 'en'; muted: boolean }>) {
+  try {
+    const current = loadSettings()
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...current, ...s }))
+  } catch { /* noop */ }
 }
 
 // Custom word lists

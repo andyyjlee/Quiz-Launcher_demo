@@ -26,6 +26,7 @@ export default {
         shake: 'screenShake 220ms ease-in-out',
         shakeBig: 'screenShakeBig 450ms ease-in-out',
         shakeGameOver: 'screenShakeGameOver 700ms ease-in-out',
+        newHighPop: 'newHighPop 3.2s ease forwards',
       },
       keyframes: {
         feverPop: {
@@ -53,6 +54,14 @@ export default {
           '70%': { transform: 'translate(-4px,-3px)' },
           '80%': { transform: 'translate(4px,3px)' },
           '90%': { transform: 'translate(-2px,1px)' },
+        },
+        newHighPop: {
+          '0%':   { transform: 'scale(0.7) translateY(-8px)', opacity: '0' },
+          '18%':  { transform: 'scale(1.08) translateY(0)',   opacity: '1' },
+          '30%':  { transform: 'scale(0.97)' },
+          '42%':  { transform: 'scale(1)' },
+          '72%':  { transform: 'scale(1)',                    opacity: '1' },
+          '100%': { transform: 'scale(0.92) translateY(-6px)', opacity: '0' },
         },
         screenShakeGameOver: {
           '0%':   { transform: 'translate(0,0) rotate(0deg)' },

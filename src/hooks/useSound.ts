@@ -2,6 +2,7 @@ import { useRef } from 'react'
 
 class SoundEngine {
   ctx: AudioContext | null = null
+  muted = false
 
   ensure() {
     if (!this.ctx) {
@@ -11,6 +12,7 @@ class SoundEngine {
   }
 
   tone(freq: number, dur: number, type: OscillatorType = 'square', gainStart = 0.15) {
+    if (this.muted) return
     this.ensure()
     if (!this.ctx) return
     const osc = this.ctx.createOscillator()
