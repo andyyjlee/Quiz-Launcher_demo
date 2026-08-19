@@ -1,0 +1,111 @@
+import { useState, useRef } from 'react'
+import { useApp } from '../../context/AppContext'
+import { t } from '../../i18n'
+import { parseFile } from '../../utils/fileParser'
+import { loadCustomWordLists, saveCustomWordLists } from '../../utils/storage'
+import type { Word } from '../../types'
+import Card from '../ui/Card'
+import Button from '../ui/Button'
+import BackButton from '../ui/BackButton'
+
+export default function UploadScreen() {
+  const { lang, setScreen, setCurrentList } = useApp()
+  const [nameVal, setNameVal] = useState('')
+  const [status, setStatus] = useState<{ msg: string; ok: boolean } | null>(null)
+  const [parsedWords, setParsedWords] = useState<Word[]>([])
+  const fileRef = useRef<HTMLInputElement>(null)
+
+  async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setStatus(null)
+    setParsedWords([])
+    try {
+      const words = await parseFile(file)
+      if (words.length < 4) {
+        setStatus({ msg: t('upload_error_empty', lang), ok: false })
+        return
+      }
+      setParsedWords(words)
+      setStatus({ msg: words.length + t('upload_parsed_count', lang), ok: true })
+      if (!nameVal.trim()) setNameVal(file.name.replace(/\.[^.]+$/, ''))
+    } catch {
+      setStatus({ msg: t('upload_error_type', lang), ok: false })
+    }
+  }
+
+  function handleSave() {
+    if (parsedWords.length < 4) return
+    const name = nameVal.trim()
+    if (!name) { setStatus({ msg: t('upload_error_name', lang), ok: false }); return }
+
+    const newList = {
+      id: 'wl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+      name,
+      builtin: false,
+      hasCategories: false,
+      createdAt: new Date().toISOString(),
+      words: parsedWords.map(w => ({ word: w.word, meaning: w.meaning })),
+    }
+    const custom = loadCustomWordLists()
+    custom.push(newList)
+    saveCustomWordLists(custom)
+    setCurrentList(newList)
+    setScreen('start')
+  }
+
+  return (
+    <Card scrollable>
+      <BackButton onClick={() => setScreen('list')} label={t('back', lang)} />
+      <h1 className="font-black text-[1.35rem] mb-1 tracking-tight">{t('upload_title', lang)}</h1>
+      <p className="text-[0.86rem] opacity-75 leading-snug mb-4">{t('upload_desc', lang)}</p>
+
+      <label className="block text-[0.8rem] font-bold mb-1">{t('upload_name_label', lang)}</label>
+      <input
+        type="text"
+        value={nameVal}
+        onChange={e => setNameVal(e.target.value)}
+        placeholder={t('upload_name_placeholder', lang)}
+        className="w-full px-[10px] py-[10px] border-[3px] border-ink rounded-[8px] font-sans text-[0.9rem] mb-3 box-border"
+      />
+
+      <div className="mb-[10px] text-[0.85rem]">
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".csv,.xlsx,.xls,.docx"
+          onChange={handleFile}
+        />
+      </div>
+
+      {status && (
+        <div className={`text-[0.8rem] font-bold mb-[10px] min-h-[18px] ${status.ok ? 'text-green-700' : 'text-danger'}`}>
+          {status.msg}
+        </div>
+      )}
+
+      {parsedWords.length > 0 && (
+        <table className="w-full border-collapse text-[0.78rem] mb-3">
+          <thead>
+            <tr>
+              <th className="border-b border-black/10 px-[6px] py-1 text-left font-bold">{t('preview_word', lang)}</th>
+              <th className="border-b border-black/10 px-[6px] py-1 text-left font-bold">{t('preview_meaning', lang)}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {parsedWords.slice(0, 8).map((w, i) => (
+              <tr key={i}>
+                <td className="border-b border-black/10 px-[6px] py-1">{w.word}</td>
+                <td className="border-b border-black/10 px-[6px] py-1">{w.meaning}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
+      <Button disabled={parsedWords.length < 4} onClick={handleSave}>
+        {t('upload_save_btn', lang)}
+      </Button>
+    </Card>
+  )
+}

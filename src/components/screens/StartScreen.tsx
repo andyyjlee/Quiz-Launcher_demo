@@ -1,0 +1,76 @@
+import { useApp } from '../../context/AppContext'
+import { t, catLabel } from '../../i18n'
+import { getProgress } from '../../utils/storage'
+import { CAT_ORDER } from '../../data/builtinWords'
+import Card from '../ui/Card'
+import Button from '../ui/Button'
+import BackButton from '../ui/BackButton'
+import ModeButton from '../ui/ModeButton'
+
+export default function StartScreen() {
+  const {
+    lang, currentList, selectedMode, timeLimitEnabled,
+    setScreen, setSelectedMode, setTimeLimitEnabled,
+  } = useApp()
+
+  if (!currentList) { setScreen('landing'); return null }
+
+  const progress = getProgress(currentList.id)
+  const listName = currentList.builtin ? t('builtin_list_name', lang) : (currentList.name ?? '')
+
+  const cats = currentList.hasCategories
+    ? ['all', ...CAT_ORDER].filter(cat => {
+        if (cat === 'all') return true
+        return currentList.words.some(w => w.cat === cat)
+      })
+    : ['all']
+
+  function handleStart() {
+    setScreen('game')
+  }
+
+  return (
+    <Card>
+      <BackButton onClick={() => setScreen('landing')} label={t('back', lang)} />
+      <h1 className="font-black text-[1.35rem] mb-1 tracking-tight">{listName}</h1>
+      <p className="text-[0.86rem] opacity-75 leading-snug mb-4">{t('start_subtitle', lang)}</p>
+
+      {currentList.hasCategories && (
+        <div className="flex gap-2 mb-[14px] flex-wrap">
+          {cats.map(cat => {
+            const count = cat === 'all'
+              ? currentList.words.length
+              : currentList.words.filter(w => w.cat === cat).length
+            return (
+              <ModeButton key={cat} active={selectedMode === cat} onClick={() => setSelectedMode(cat)}>
+                {(cat === 'all' ? t('mode_all', lang) : catLabel(cat, lang))} {count}
+              </ModeButton>
+            )
+          })}
+        </div>
+      )}
+
+      <div className="text-[0.8rem] font-bold mb-[6px]">{t('timelimit_label', lang)}</div>
+      <div className="flex gap-2 mb-4">
+        <ModeButton active={timeLimitEnabled} onClick={() => setTimeLimitEnabled(true)}>
+          {t('timelimit_on', lang)}
+        </ModeButton>
+        <ModeButton active={!timeLimitEnabled} onClick={() => setTimeLimitEnabled(false)}>
+          {t('timelimit_off', lang)}
+        </ModeButton>
+      </div>
+
+      <div className="mb-4 text-[0.85rem] opacity-85 leading-relaxed">
+        {progress.plays === 0 ? (
+          t('best_stats_none', lang)
+        ) : lang === 'ko' ? (
+          <>최고 점수 <b>{progress.highScore}</b><br />최고 콤보 <b>{progress.bestStreak}</b> · 총 {progress.plays}회 플레이</>
+        ) : (
+          <>Best Score <b>{progress.highScore}</b><br />Best Combo <b>{progress.bestStreak}</b> · {progress.plays} plays total</>
+        )}
+      </div>
+
+      <Button onClick={handleStart}>{t('start_btn', lang)}</Button>
+    </Card>
+  )
+}

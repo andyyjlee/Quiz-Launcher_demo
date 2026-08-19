@@ -1,0 +1,62 @@
+import { createContext, useContext, useState, type ReactNode } from 'react'
+import type { Screen, Lang, ScreenMode, Word, WordList } from '../types'
+import { loadSettings, saveSettings } from '../utils/storage'
+
+interface GameResult {
+  score: number
+  bestStreakRun: number
+  wrongLog: Word[]
+  correctLog: Word[]
+  timeLimitEnabled: boolean
+}
+
+interface AppState {
+  screen: Screen
+  lang: Lang
+  screenMode: ScreenMode
+  currentList: WordList | null
+  selectedMode: string
+  timeLimitEnabled: boolean
+  gameResult: GameResult | null
+
+  setScreen: (s: Screen) => void
+  setLang: (l: Lang) => void
+  setScreenMode: (m: ScreenMode) => void
+  setCurrentList: (l: WordList) => void
+  setSelectedMode: (m: string) => void
+  setTimeLimitEnabled: (v: boolean) => void
+  setGameResult: (r: GameResult) => void
+}
+
+const AppContext = createContext<AppState | null>(null)
+
+export function AppProvider({ children }: { children: ReactNode }) {
+  const initial = loadSettings()
+  const [screen, setScreen] = useState<Screen>('landing')
+  const [lang, setLangState] = useState<Lang>(initial.lang ?? 'ko')
+  const [screenMode, setScreenMode] = useState<ScreenMode>('play')
+  const [currentList, setCurrentList] = useState<WordList | null>(null)
+  const [selectedMode, setSelectedMode] = useState('all')
+  const [timeLimitEnabled, setTimeLimitEnabled] = useState(true)
+  const [gameResult, setGameResult] = useState<GameResult | null>(null)
+
+  function setLang(l: Lang) {
+    setLangState(l)
+    saveSettings({ lang: l })
+  }
+
+  return (
+    <AppContext.Provider value={{
+      screen, lang, screenMode, currentList, selectedMode, timeLimitEnabled, gameResult,
+      setScreen, setLang, setScreenMode, setCurrentList, setSelectedMode, setTimeLimitEnabled, setGameResult,
+    }}>
+      {children}
+    </AppContext.Provider>
+  )
+}
+
+export function useApp(): AppState {
+  const ctx = useContext(AppContext)
+  if (!ctx) throw new Error('useApp must be used within AppProvider')
+  return ctx
+}

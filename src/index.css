@@ -1,0 +1,84 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+  html {
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Space Grotesk', 'Noto Sans KR', sans-serif;
+    background-color: #111111;
+    color: #14181F;
+    overflow-x: hidden;
+    overflow-y: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  #root {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 20px 12px;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-white border-[3px] border-ink rounded-[14px] p-[22px_24px] relative;
+    box-shadow: 6px 6px 0 #14181F;
+  }
+  .btn-neo {
+    @apply font-sans font-bold border-[3px] border-ink rounded-[10px] bg-primary text-white
+           px-5 py-[14px] text-base cursor-pointer w-full;
+    box-shadow: 4px 4px 0 #14181F;
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+  }
+  .btn-neo:active {
+    transform: translate(3px, 3px);
+    box-shadow: 1px 1px 0 #14181F;
+  }
+  .btn-mode {
+    @apply flex-1 font-sans font-bold text-[0.78rem] border-[3px] border-ink rounded-[8px]
+           bg-white py-2 px-1 cursor-pointer;
+    box-shadow: 3px 3px 0 #14181F;
+    transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
+  }
+  .btn-mode:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 #14181F;
+  }
+  .btn-mode.active { @apply bg-accent; }
+
+  .opt-btn {
+    @apply border-[3px] border-ink rounded-[10px] bg-white py-3 px-2 font-bold
+           cursor-pointer relative text-center font-sans text-[0.9rem];
+    box-shadow: 3px 3px 0 #14181F;
+    transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
+  }
+  .opt-btn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 #14181F; }
+  .opt-btn.correct { @apply bg-accent; }
+  .opt-btn.wrong   { @apply bg-danger text-white; }
+  .opt-btn.hint    { @apply opacity-30 pointer-events-none; }
+}
+
+/* Particle canvas */
+#particleCanvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Scrollable card */
+.card-scroll {
+  max-height: min(90vh, calc(100dvh - 100px));
+  overflow-y: auto;
+}

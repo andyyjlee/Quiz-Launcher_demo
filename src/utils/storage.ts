@@ -1,0 +1,89 @@
+import type { Progress, ScoreEntry, Word, WordList } from '../types'
+import { BUILTIN_LIST_ID, getBuiltinList } from '../data/builtinWords'
+
+const SETTINGS_KEY    = 'vocabgame_settings_v1'
+const WORDLISTS_KEY   = 'vocabgame_wordlists_v1'
+const PROGRESS_KEY    = 'vocabgame_progress_v1'
+const SCORES_KEY      = 'vocabgame_scores_v1'
+const WRONG_WORDS_KEY = 'vocabgame_wrongwords_v1'
+
+export const REVIEW_LIST_ID = 'review-wrong-words'
+
+// Settings
+export function loadSettings(): { lang: 'ko' | 'en' } {
+  try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? 'null') || { lang: 'ko' } }
+  catch { return { lang: 'ko' } }
+}
+export function saveSettings(s: { lang: 'ko' | 'en' }) {
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)) } catch { /* noop */ }
+}
+
+// Custom word lists
+export function loadCustomWordLists(): WordList[] {
+  try { return JSON.parse(localStorage.getItem(WORDLISTS_KEY) ?? 'null') || [] }
+  catch { return [] }
+}
+export function saveCustomWordLists(arr: WordList[]) {
+  try { localStorage.setItem(WORDLISTS_KEY, JSON.stringify(arr)) } catch { /* noop */ }
+}
+export function loadAllWordLists(): WordList[] {
+  return [getBuiltinList(), ...loadCustomWordLists()]
+}
+
+// Progress
+function loadAllProgress(): Record<string, Progress> {
+  try { return JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? 'null') || {} }
+  catch { return {} }
+}
+export function getProgress(listId: string): Progress {
+  return loadAllProgress()[listId] || { highScore: 0, plays: 0, bestStreak: 0, achievements: [] }
+}
+export function saveProgress(listId: string, p: Progress) {
+  const all = loadAllProgress()
+  all[listId] = p
+  try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(all)) } catch { /* noop */ }
+}
+export function deleteProgress(listId: string) {
+  const all = loadAllProgress()
+  delete all[listId]
+  try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(all)) } catch { /* noop */ }
+}
+
+// Scores
+export function loadScores(): ScoreEntry[] {
+  try { return JSON.parse(localStorage.getItem(SCORES_KEY) ?? 'null') || [] }
+  catch { return [] }
+}
+export function saveScoreEntry(entry: ScoreEntry) {
+  const scores = loadScores()
+  scores.push(entry)
+  scores.sort((a, b) => b.score - a.score)
+  try { localStorage.setItem(SCORES_KEY, JSON.stringify(scores.slice(0, 10))) } catch { /* noop */ }
+}
+export function removeScoresForList(listId: string) {
+  const scores = loadScores().filter(s => s.wordListId !== listId)
+  try { localStorage.setItem(SCORES_KEY, JSON.stringify(scores)) } catch { /* noop */ }
+}
+
+// Wrong words (persistent across sessions)
+export function loadWrongWords(): Word[] {
+  try { return JSON.parse(localStorage.getItem(WRONG_WORDS_KEY) ?? 'null') || [] }
+  catch { return [] }
+}
+
+export function addWrongWords(words: Word[]) {
+  if (words.length === 0) return
+  const existing = loadWrongWords()
+  const map = new Map(existing.map(w => [w.word, w]))
+  words.forEach(w => map.set(w.word, w))
+  try { localStorage.setItem(WRONG_WORDS_KEY, JSON.stringify([...map.values()])) } catch { /* noop */ }
+}
+
+export function removeCorrectWords(wordKeys: string[]) {
+  if (wordKeys.length === 0) return
+  const toRemove = new Set(wordKeys)
+  const updated = loadWrongWords().filter(w => !toRemove.has(w.word))
+  try { localStorage.setItem(WRONG_WORDS_KEY, JSON.stringify(updated)) } catch { /* noop */ }
+}
+
+export { BUILTIN_LIST_ID }
