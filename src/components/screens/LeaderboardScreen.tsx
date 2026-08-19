@@ -28,7 +28,7 @@ export default function LeaderboardScreen() {
           <div
             key={i}
             className="flex items-center gap-[10px] border-[3px] border-ink rounded-[10px] px-3 py-2 mb-2 bg-white"
-            style={{ boxShadow: '3px 3px 0 #14181F' }}
+            style={{ boxShadow: 'var(--shadow-md)' }}
           >
             <span className="font-black text-[1.1rem] w-7 text-center text-primary shrink-0">
               {i + 1}

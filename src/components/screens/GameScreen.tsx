@@ -143,6 +143,14 @@ export default function GameScreen() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  function IconX() {
+    return (
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    )
+  }
+
   // keyboard shortcuts 1-4
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -159,6 +167,9 @@ export default function GameScreen() {
   const hearts = infiniteLivesEnabled
     ? '∞'
     : Array.from({ length: 3 }, (_, i) => i < lives ? '❤️' : '🖤').join('')
+  const livesAriaLabel = infiniteLivesEnabled
+    ? (lang === 'ko' ? '무한 목숨 모드' : 'Invincible mode')
+    : (lang === 'ko' ? `목숨 ${lives}개 남음` : `${lives} lives remaining`)
   const comboWord = lang === 'ko' ? '콤보' : 'Combo'
   const comboText = feverLeft > 0
     ? `${comboWord} ${streak} · 🔥 FEVER x2`
@@ -169,38 +180,29 @@ export default function GameScreen() {
     <div ref={stageRef} className={`w-full max-w-[440px] relative ${shakeClass}`}>
       <canvas ref={canvasRef} id="particleCanvas" />
 
-      {/* 나가기 버튼 — 항상 표시 */}
-      <button
-        onClick={() => setConfirmExit(true)}
-        className="bg-white text-ink border-[3px] border-ink rounded-[8px] font-bold text-[0.78rem] px-3 py-[6px] cursor-pointer mb-3"
-        style={{ boxShadow: '3px 3px 0 #14181F' }}
-      >
-        {t('quit_btn', lang)}
-      </button>
-
       {/* 나가기 확인 모달 */}
       {confirmExit && (
         <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/60 rounded-[20px]">
           <div
             className="bg-bg border-[3px] border-ink rounded-[16px] px-6 py-5 text-center w-[260px]"
-            style={{ boxShadow: '6px 6px 0 #14181F' }}
+            style={{ boxShadow: 'var(--shadow-lg)' }}
           >
             <div className="font-black text-[1rem] mb-1">{t('quit_confirm', lang)}</div>
             <div className="text-[0.8rem] opacity-60 mb-5">{t('quit_confirm_sub', lang)}</div>
             <div className="flex gap-3 justify-center">
               <button
-                onClick={() => setScreen('landing')}
-                className="bg-danger text-white border-[3px] border-ink rounded-[8px] font-black text-[0.85rem] px-4 py-2 cursor-pointer"
-                style={{ boxShadow: '3px 3px 0 #14181F' }}
-              >
-                {t('quit_yes', lang)}
-              </button>
-              <button
                 onClick={() => setConfirmExit(false)}
                 className="bg-white text-ink border-[3px] border-ink rounded-[8px] font-black text-[0.85rem] px-4 py-2 cursor-pointer"
-                style={{ boxShadow: '3px 3px 0 #14181F' }}
+                style={{ boxShadow: 'var(--shadow-md)', flex: 1 }}
               >
                 {t('quit_no', lang)}
+              </button>
+              <button
+                onClick={() => setScreen('landing')}
+                className="bg-danger text-white border-[3px] border-ink rounded-[8px] font-black text-[0.85rem] px-4 py-2 cursor-pointer"
+                style={{ boxShadow: 'var(--shadow-md)', flex: 1 }}
+              >
+                {t('quit_yes', lang)}
               </button>
             </div>
           </div>
@@ -212,7 +214,7 @@ export default function GameScreen() {
         <div
           className="absolute top-[-14px] left-1/2 bg-secondary text-white font-black px-[14px] py-[6px] rounded-full border-[3px] border-ink text-[0.8rem] pointer-events-none"
           style={{
-            boxShadow: '3px 3px 0 #14181F',
+            boxShadow: 'var(--shadow-md)',
             transform: feverVisible ? 'translateX(-50%) scale(1)' : 'translateX(-50%) scale(0)',
             animation: feverVisible ? 'feverPop 1.1s ease forwards' : 'none',
           }}
@@ -220,20 +222,44 @@ export default function GameScreen() {
           🔥 FEVER TIME x2
         </div>
 
-        {/* HUD */}
-        <div className="flex justify-between items-center mb-3">
-          <div className="text-base tracking-widest">{hearts}</div>
-          <div className="font-black text-[0.92rem]">
+        {/* HUD: Quit · Lives · Score */}
+        <div className="flex items-center mb-3 gap-2">
+          <div style={{ flex: 1 }}>
+            <button
+              className="game-quit-btn"
+              onClick={() => setConfirmExit(true)}
+              aria-label={t('quit_btn', lang)}
+            >
+              <IconX />
+              <span>{t('quit_btn', lang)}</span>
+            </button>
+          </div>
+          <div
+            className="text-base tracking-widest text-center"
+            style={{ flex: 1 }}
+            aria-label={livesAriaLabel}
+          >
+            {hearts}
+          </div>
+          <div className="font-black text-[0.92rem] text-right" style={{ flex: 1 }}>
             {t('score_label', lang)} <span>{score}</span>
           </div>
         </div>
 
         {/* Timer bar */}
         {timeLimitEnabled && (
-          <div className="h-3 border-[3px] border-ink rounded-[8px] bg-white overflow-hidden mb-4">
+          <div
+            role="progressbar"
+            aria-valuenow={Math.round(timerPct * 100)}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label={lang === 'ko' ? '남은 시간' : 'Time remaining'}
+            className="h-3 border-[3px] border-ink rounded-[8px] overflow-hidden mb-4"
+            style={{ background: 'var(--timer-track-bg)' }}
+          >
             <div
-              className="h-full bg-accent transition-none"
-              style={{ width: `${timerPct * 100}%` }}
+              className="h-full transition-none"
+              style={{ width: `${timerPct * 100}%`, background: 'var(--timer-fill)' }}
             />
           </div>
         )}
@@ -265,7 +291,7 @@ export default function GameScreen() {
               className={`opt-btn ${opt.state}`}
               disabled={answered}
             >
-              <span className="absolute top-[3px] left-[6px] text-[0.6rem] opacity-35">{i + 1}</span>
+              <span className="absolute top-[3px] left-[6px] text-[0.65rem] opacity-50">{i + 1}</span>
               {opt.text}
             </button>
           ))}
@@ -273,10 +299,10 @@ export default function GameScreen() {
 
         {/* Combo bar */}
         <div className="mt-[14px]">
-          <div className="h-[10px] border-[3px] border-ink rounded-[8px] overflow-hidden bg-white">
+          <div className="h-[10px] border-[3px] border-ink rounded-[8px] overflow-hidden" style={{ background: 'var(--combo-track-bg)' }}>
             <div
-              className="h-full bg-secondary transition-all duration-200"
-              style={{ width: `${comboPct}%` }}
+              className="h-full transition-all duration-200"
+              style={{ width: `${comboPct}%`, background: 'var(--combo-fill)' }}
             />
           </div>
           <div className="text-[0.75rem] mt-1 opacity-70">{comboText}</div>

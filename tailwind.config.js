@@ -4,12 +4,12 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: '#5B3EFF',
-        secondary: '#FF3E9A',
-        accent: '#FFD23F',
-        bg: '#DFF3E3',
-        ink: '#14181F',
-        danger: '#FF4B3E',
+        primary:   'var(--color-primary)',
+        secondary: 'var(--color-secondary)',
+        accent:    'var(--color-accent)',
+        bg:        'var(--color-bg)',
+        ink:       'var(--color-ink)',
+        danger:    'var(--color-danger)',
       },
       fontFamily: {
         black: ['"Archivo Black"', 'sans-serif'],

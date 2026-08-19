@@ -22,6 +22,7 @@ interface AppState {
   timeLimitEnabled: boolean
   infiniteLivesEnabled: boolean
   muted: boolean
+  theme: 'playful' | 'clean'
   gameResult: GameResult | null
 
   setScreen: (s: Screen) => void
@@ -32,6 +33,7 @@ interface AppState {
   setTimeLimitEnabled: (v: boolean) => void
   setInfiniteLivesEnabled: (v: boolean) => void
   setMuted: (v: boolean) => void
+  setTheme: (v: 'playful' | 'clean') => void
   setGameResult: (r: GameResult) => void
 }
 
@@ -47,6 +49,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [timeLimitEnabled, setTimeLimitEnabled] = useState(true)
   const [infiniteLivesEnabled, setInfiniteLivesEnabled] = useState(false)
   const [muted, setMutedState] = useState<boolean>(initial.muted ?? false)
+  const [theme, setThemeState] = useState<'playful' | 'clean'>(initial.theme ?? 'playful')
   const [gameResult, setGameResult] = useState<GameResult | null>(null)
 
   function setLang(l: Lang) {
@@ -59,10 +62,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     saveSettings({ muted: v })
   }
 
+  function setTheme(v: 'playful' | 'clean') {
+    setThemeState(v)
+    saveSettings({ theme: v })
+  }
+
   return (
     <AppContext.Provider value={{
-      screen, lang, screenMode, currentList, selectedMode, timeLimitEnabled, infiniteLivesEnabled, muted, gameResult,
-      setScreen, setLang, setScreenMode, setCurrentList, setSelectedMode, setTimeLimitEnabled, setInfiniteLivesEnabled, setMuted, setGameResult,
+      screen, lang, screenMode, currentList, selectedMode, timeLimitEnabled, infiniteLivesEnabled, muted, theme, gameResult,
+      setScreen, setLang, setScreenMode, setCurrentList, setSelectedMode, setTimeLimitEnabled, setInfiniteLivesEnabled, setMuted, setTheme, setGameResult,
     }}>
       {children}
     </AppContext.Provider>

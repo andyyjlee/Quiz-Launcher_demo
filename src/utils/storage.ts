@@ -10,11 +10,11 @@ const WRONG_WORDS_KEY = 'vocabgame_wrongwords_v1'
 export const REVIEW_LIST_ID = 'review-wrong-words'
 
 // Settings
-export function loadSettings(): { lang: 'ko' | 'en'; muted: boolean } {
-  try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? 'null') || { lang: 'ko', muted: false } }
-  catch { return { lang: 'ko', muted: false } }
+export function loadSettings(): { lang: 'ko' | 'en'; muted: boolean; theme: 'playful' | 'clean' } {
+  try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? 'null') || { lang: 'ko', muted: false, theme: 'clean' } }
+  catch { return { lang: 'ko', muted: false, theme: 'clean' } }
 }
-export function saveSettings(s: Partial<{ lang: 'ko' | 'en'; muted: boolean }>) {
+export function saveSettings(s: Partial<{ lang: 'ko' | 'en'; muted: boolean; theme: 'playful' | 'clean' }>) {
   try {
     const current = loadSettings()
     localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...current, ...s }))

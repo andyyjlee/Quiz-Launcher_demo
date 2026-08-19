@@ -31,7 +31,7 @@ export default function StartScreen() {
 
   return (
     <Card>
-      <BackButton onClick={() => setScreen('landing')} label={t('back', lang)} />
+      <BackButton onClick={() => setScreen('list')} label={t('back', lang)} />
       <h1 className="font-black text-[1.35rem] mb-1 tracking-tight">{listName}</h1>
       <p className="text-[0.86rem] opacity-75 leading-snug mb-4">{t('start_subtitle', lang)}</p>
 
@@ -61,7 +61,7 @@ export default function StartScreen() {
       </div>
 
       <div className="text-[0.8rem] font-bold mb-[6px]">{t('infinite_lives_label', lang)}</div>
-      <div className="flex gap-2 mb-4">
+      <div className="flex gap-2 mb-1">
         <ModeButton active={infiniteLivesEnabled} onClick={() => setInfiniteLivesEnabled(true)}>
           {t('infinite_lives_on', lang)}
         </ModeButton>
@@ -69,6 +69,12 @@ export default function StartScreen() {
           {t('infinite_lives_off', lang)}
         </ModeButton>
       </div>
+      {infiniteLivesEnabled && (
+        <p className="text-[0.75rem] text-danger font-semibold mb-4 opacity-80">
+          ⚠ {t('infinite_lives_warning', lang)}
+        </p>
+      )}
+      {!infiniteLivesEnabled && <div className="mb-4" />}
 
       <div className="mb-4 text-[0.85rem] opacity-85 leading-relaxed">
         {progress.plays === 0 ? (

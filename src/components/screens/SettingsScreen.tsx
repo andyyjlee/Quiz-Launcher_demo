@@ -5,7 +5,7 @@ import BackButton from '../ui/BackButton'
 import ModeButton from '../ui/ModeButton'
 
 export default function SettingsScreen() {
-  const { lang, setLang, muted, setMuted, setScreen } = useApp()
+  const { lang, setLang, muted, setMuted, theme, setTheme, setScreen } = useApp()
 
   return (
     <Card>
@@ -23,12 +23,22 @@ export default function SettingsScreen() {
       </div>
 
       <p className="text-[0.86rem] opacity-75 leading-snug mb-2">{t('settings_mute_label', lang)}</p>
-      <div className="flex gap-2">
+      <div className="flex gap-2 mb-5">
         <ModeButton active={!muted} onClick={() => setMuted(false)}>
           {t('settings_mute_on', lang)}
         </ModeButton>
         <ModeButton active={muted} onClick={() => setMuted(true)}>
           {t('settings_mute_off', lang)}
+        </ModeButton>
+      </div>
+
+      <p className="text-[0.86rem] opacity-75 leading-snug mb-2">{t('settings_theme_label', lang)}</p>
+      <div className="flex gap-2">
+        <ModeButton active={theme === 'clean'} onClick={() => setTheme('clean')}>
+          {t('settings_theme_clean', lang)}
+        </ModeButton>
+        <ModeButton active={theme === 'playful'} onClick={() => setTheme('playful')}>
+          {t('settings_theme_playful', lang)}
         </ModeButton>
       </div>
     </Card>

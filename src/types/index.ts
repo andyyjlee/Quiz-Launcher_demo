@@ -43,6 +43,7 @@ export type Screen =
   | 'start'
   | 'game'
   | 'result'
+  | 'wordreader'
 
 export type Lang = 'ko' | 'en'
 export type ScreenMode = 'play' | 'manage'
