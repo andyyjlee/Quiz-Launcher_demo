@@ -9,8 +9,8 @@ import ModeButton from '../ui/ModeButton'
 
 export default function StartScreen() {
   const {
-    lang, currentList, selectedMode, timeLimitEnabled,
-    setScreen, setSelectedMode, setTimeLimitEnabled,
+    lang, currentList, selectedMode, timeLimitEnabled, infiniteLivesEnabled,
+    setScreen, setSelectedMode, setTimeLimitEnabled, setInfiniteLivesEnabled,
   } = useApp()
 
   if (!currentList) { setScreen('landing'); return null }
@@ -51,12 +51,22 @@ export default function StartScreen() {
       )}
 
       <div className="text-[0.8rem] font-bold mb-[6px]">{t('timelimit_label', lang)}</div>
-      <div className="flex gap-2 mb-4">
+      <div className="flex gap-2 mb-3">
         <ModeButton active={timeLimitEnabled} onClick={() => setTimeLimitEnabled(true)}>
           {t('timelimit_on', lang)}
         </ModeButton>
         <ModeButton active={!timeLimitEnabled} onClick={() => setTimeLimitEnabled(false)}>
           {t('timelimit_off', lang)}
+        </ModeButton>
+      </div>
+
+      <div className="text-[0.8rem] font-bold mb-[6px]">{t('infinite_lives_label', lang)}</div>
+      <div className="flex gap-2 mb-4">
+        <ModeButton active={infiniteLivesEnabled} onClick={() => setInfiniteLivesEnabled(true)}>
+          {t('infinite_lives_on', lang)}
+        </ModeButton>
+        <ModeButton active={!infiniteLivesEnabled} onClick={() => setInfiniteLivesEnabled(false)}>
+          {t('infinite_lives_off', lang)}
         </ModeButton>
       </div>
 

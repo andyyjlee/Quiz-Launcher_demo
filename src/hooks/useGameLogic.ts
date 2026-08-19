@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
-import type { Word, WordList } from '../types'
+import type { Word, WordList, Lang } from '../types'
 import { shuffle } from '../utils/shuffle'
+import { getMeaning } from '../utils/wordUtils'
 
 export interface OptionState {
   text: string
@@ -14,9 +15,11 @@ interface Callbacks {
     wrongLog: Word[]
     correctLog: Word[]
     timeLimitEnabled: boolean
+    infiniteLivesEnabled: boolean
   }) => void
   onCorrect: (btnEl: HTMLElement | null) => void
   onWrong: () => void
+  onWrongWord?: (word: Word) => void
   onLevelUp: () => void
   onDanger: () => void
   onShake: () => void
@@ -27,12 +30,18 @@ interface UseGameLogicOptions extends Callbacks {
   wordList: WordList
   selectedMode: string
   timeLimitEnabled: boolean
+  infiniteLivesEnabled: boolean
+  lang: Lang
 }
 
 export function useGameLogic({
-  wordList, selectedMode, timeLimitEnabled,
+  wordList, selectedMode, timeLimitEnabled, infiniteLivesEnabled, lang,
   onGameOver, onCorrect, onWrong, onLevelUp, onDanger, onShake, onShakeBig,
 }: UseGameLogicOptions) {
+  const langRef = useRef<Lang>(lang)
+  langRef.current = lang
+  const infiniteLivesRef = useRef(infiniteLivesEnabled)
+  infiniteLivesRef.current = infiniteLivesEnabled
 
   // ── Always-fresh callbacks (no stale-closure risk) ──────────────────
   const cbRef = useRef<Callbacks>({ onGameOver, onCorrect, onWrong, onLevelUp, onDanger, onShake, onShakeBig })
@@ -83,8 +92,9 @@ export function useGameLogic({
   }
 
   function pickDistractors(item: Word, n: number): string[] {
-    const others = poolRef.current.filter(w => w.meaning !== item.meaning)
-    return shuffle(others).slice(0, n).map(w => w.meaning)
+    const correctMeaning = getMeaning(item, langRef.current)
+    const others = poolRef.current.filter(w => getMeaning(w, langRef.current) !== correctMeaning)
+    return shuffle(others).slice(0, n).map(w => getMeaning(w, langRef.current))
   }
 
   function countUpScore(from: number, to: number, duration: number) {
@@ -105,9 +115,10 @@ export function useGameLogic({
     setAnswered(true)
     if (timerRafRef.current) cancelAnimationFrame(timerRafRef.current)
 
+    const correctText = getMeaning(item, langRef.current)
     setOptions(prev =>
       prev.map((o, i) => {
-        if (o.text === item.meaning) return { ...o, state: 'correct' as const }
+        if (o.text === correctText) return { ...o, state: 'correct' as const }
         if (!isCorrect && i === selectedIdx) return { ...o, state: 'wrong' as const }
         return o
       })
@@ -142,15 +153,18 @@ export function useGameLogic({
       missStreakRef.current++
       streakRef.current = 0
       setStreak(0)
-      livesRef.current--
-      setLives(livesRef.current)
       cbRef.current.onWrong()
       wrongLogRef.current.push(item)
+      cbRef.current.onWrongWord?.(item)
+      if (!infiniteLivesRef.current) {
+        livesRef.current--
+        setLives(livesRef.current)
+      }
     }
 
     setTimeout(() => {
       qIndexRef.current++
-      if (livesRef.current <= 0) {
+      if (!infiniteLivesRef.current && livesRef.current <= 0) {
         cbRef.current.onShakeBig()
         setTimeout(() => {
           cbRef.current.onGameOver({
@@ -159,6 +173,7 @@ export function useGameLogic({
             wrongLog: wrongLogRef.current,
             correctLog: correctLogRef.current,
             timeLimitEnabled: timeLimitRef.current,
+            infiniteLivesEnabled: false,
           })
         }, 700)
         return
@@ -181,7 +196,7 @@ export function useGameLogic({
     setCurrentWord(item)
 
     const distractors = pickDistractors(item, 3)
-    const rawOpts     = shuffle([item.meaning, ...distractors])
+    const rawOpts     = shuffle([getMeaning(item, langRef.current), ...distractors])
     const newOpts: OptionState[] = rawOpts.map(text => ({ text, state: 'idle' as const }))
 
     if (missStreakRef.current >= 2) {
@@ -236,7 +251,7 @@ export function useGameLogic({
     if (!opt || opt.state === 'hint') return
     const currentItem = poolRef.current[orderRef.current[qIndexRef.current]]
     if (!currentItem) return
-    const isCorrect = opt.text === currentItem.meaning
+    const isCorrect = opt.text === getMeaning(currentItem, langRef.current)
     handleAnswer(isCorrect, idx, currentItem)
   }
 

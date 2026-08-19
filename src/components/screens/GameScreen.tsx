@@ -6,10 +6,11 @@ import { useParticles } from '../../hooks/useParticles'
 import { useGameLogic } from '../../hooks/useGameLogic'
 import { saveProgress, saveScoreEntry, getProgress, addWrongWords, removeCorrectWords, REVIEW_LIST_ID } from '../../utils/storage'
 import Card from '../ui/Card'
+import BackButton from '../ui/BackButton'
 
 export default function GameScreen() {
   const {
-    lang, currentList, selectedMode, timeLimitEnabled,
+    lang, currentList, selectedMode, timeLimitEnabled, infiniteLivesEnabled,
     setScreen, setGameResult,
   } = useApp()
 
@@ -55,23 +56,33 @@ export default function GameScreen() {
     wrongLog: import('../../types').Word[]
     correctLog: import('../../types').Word[]
     timeLimitEnabled: boolean
+    infiniteLivesEnabled: boolean
   }) => {
     if (!currentList) return
     const progress = getProgress(currentList.id)
     progress.plays += 1
-    progress.highScore   = Math.max(progress.highScore, result.score)
-    progress.bestStreak  = Math.max(progress.bestStreak, result.bestStreakRun)
     const newAchievements: string[] = []
-    function unlock(id: string, label: string) {
-      if (!progress.achievements.includes(id)) {
-        progress.achievements.push(id)
-        newAchievements.push(label)
+
+    if (!result.infiniteLivesEnabled) {
+      progress.highScore  = Math.max(progress.highScore, result.score)
+      progress.bestStreak = Math.max(progress.bestStreak, result.bestStreakRun)
+      function unlock(id: string, label: string) {
+        if (!progress.achievements.includes(id)) {
+          progress.achievements.push(id)
+          newAchievements.push(label)
+        }
+      }
+      if (progress.plays === 1)        unlock('first_play', t('achievement_first_play', lang))
+      if (result.bestStreakRun >= 10)  unlock('combo_10',   t('achievement_combo_10', lang))
+      if (result.bestStreakRun >= 20)  unlock('combo_20',   t('achievement_combo_20', lang))
+      if (result.score >= 3000)        unlock('score_3000', t('achievement_score_3000', lang))
+    } else {
+      if (progress.plays === 1 && !progress.achievements.includes('first_play')) {
+        progress.achievements.push('first_play')
+        newAchievements.push(t('achievement_first_play', lang))
       }
     }
-    if (progress.plays === 1)        unlock('first_play', t('achievement_first_play', lang))
-    if (result.bestStreakRun >= 10)  unlock('combo_10',   t('achievement_combo_10', lang))
-    if (result.bestStreakRun >= 20)  unlock('combo_20',   t('achievement_combo_20', lang))
-    if (result.score >= 3000)        unlock('score_3000', t('achievement_score_3000', lang))
+
     // 오답 단어 누적 저장, 복습 모드에서 맞힌 단어는 제거
     addWrongWords(result.wrongLog)
     if (currentList.id === REVIEW_LIST_ID) {
@@ -79,19 +90,23 @@ export default function GameScreen() {
     }
 
     saveProgress(currentList.id, progress)
-    saveScoreEntry({
-      score: result.score,
-      wordListId: currentList.id,
-      wordListName: currentList.builtin ? t('builtin_list_name', lang) : (currentList.name ?? ''),
-      date: new Date().toISOString(),
-      timeLimit: result.timeLimitEnabled,
-    })
+    if (!result.infiniteLivesEnabled) {
+      saveScoreEntry({
+        score: result.score,
+        wordListId: currentList.id,
+        wordListName: currentList.builtin ? t('builtin_list_name', lang) : (currentList.name ?? ''),
+        date: new Date().toISOString(),
+        timeLimit: result.timeLimitEnabled,
+      })
+    }
     setGameResult({
       score: result.score,
       bestStreakRun: result.bestStreakRun,
       wrongLog: result.wrongLog,
       correctLog: result.correctLog,
       timeLimitEnabled: result.timeLimitEnabled,
+      infiniteLivesEnabled: result.infiniteLivesEnabled,
+      newAchievements,
     })
     setScreen('result')
   }, [currentList, lang, setGameResult, setScreen])
@@ -103,16 +118,19 @@ export default function GameScreen() {
     wordList: currentList!,
     selectedMode,
     timeLimitEnabled,
+    infiniteLivesEnabled,
+    lang,
     onGameOver: handleGameOver,
     onCorrect: (el) => {
       sound.correct()
       if (el) particles.burst(el)
     },
-    onWrong:   () => sound.wrong(),
-    onLevelUp: () => { sound.levelup(); triggerFever() },
-    onDanger:  () => sound.danger(),
-    onShake:   () => shake('small'),
-    onShakeBig:() => shake('gameover'),
+    onWrong:     () => sound.wrong(),
+    onWrongWord: infiniteLivesEnabled ? (word) => addWrongWords([word]) : undefined,
+    onLevelUp:   () => { sound.levelup(); triggerFever() },
+    onDanger:    () => sound.danger(),
+    onShake:     () => shake('small'),
+    onShakeBig:  () => shake('gameover'),
   })
 
   useEffect(() => {
@@ -134,7 +152,9 @@ export default function GameScreen() {
 
   if (!currentList) return null
 
-  const hearts = Array.from({ length: 3 }, (_, i) => i < lives ? '❤️' : '🖤').join('')
+  const hearts = infiniteLivesEnabled
+    ? '∞'
+    : Array.from({ length: 3 }, (_, i) => i < lives ? '❤️' : '🖤').join('')
   const comboWord = lang === 'ko' ? '콤보' : 'Combo'
   const comboText = feverLeft > 0
     ? `${comboWord} ${streak} · 🔥 FEVER x2`
@@ -144,6 +164,9 @@ export default function GameScreen() {
   return (
     <div ref={stageRef} className={`w-full max-w-[440px] relative ${shakeClass}`}>
       <canvas ref={canvasRef} id="particleCanvas" />
+      {infiniteLivesEnabled && (
+        <BackButton onClick={() => setScreen('landing')} label={t('back', lang)} />
+      )}
 
       <Card>
         {/* Fever banner */}

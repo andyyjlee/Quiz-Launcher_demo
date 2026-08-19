@@ -8,6 +8,8 @@ interface GameResult {
   wrongLog: Word[]
   correctLog: Word[]
   timeLimitEnabled: boolean
+  infiniteLivesEnabled: boolean
+  newAchievements: string[]
 }
 
 interface AppState {
@@ -17,6 +19,7 @@ interface AppState {
   currentList: WordList | null
   selectedMode: string
   timeLimitEnabled: boolean
+  infiniteLivesEnabled: boolean
   gameResult: GameResult | null
 
   setScreen: (s: Screen) => void
@@ -25,6 +28,7 @@ interface AppState {
   setCurrentList: (l: WordList) => void
   setSelectedMode: (m: string) => void
   setTimeLimitEnabled: (v: boolean) => void
+  setInfiniteLivesEnabled: (v: boolean) => void
   setGameResult: (r: GameResult) => void
 }
 
@@ -38,6 +42,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [currentList, setCurrentList] = useState<WordList | null>(null)
   const [selectedMode, setSelectedMode] = useState('all')
   const [timeLimitEnabled, setTimeLimitEnabled] = useState(true)
+  const [infiniteLivesEnabled, setInfiniteLivesEnabled] = useState(false)
   const [gameResult, setGameResult] = useState<GameResult | null>(null)
 
   function setLang(l: Lang) {
@@ -47,8 +52,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   return (
     <AppContext.Provider value={{
-      screen, lang, screenMode, currentList, selectedMode, timeLimitEnabled, gameResult,
-      setScreen, setLang, setScreenMode, setCurrentList, setSelectedMode, setTimeLimitEnabled, setGameResult,
+      screen, lang, screenMode, currentList, selectedMode, timeLimitEnabled, infiniteLivesEnabled, gameResult,
+      setScreen, setLang, setScreenMode, setCurrentList, setSelectedMode, setTimeLimitEnabled, setInfiniteLivesEnabled, setGameResult,
     }}>
       {children}
     </AppContext.Provider>
