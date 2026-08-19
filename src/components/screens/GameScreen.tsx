@@ -10,7 +10,7 @@ import Card from '../ui/Card'
 export default function GameScreen() {
   const {
     lang, currentList, selectedMode, timeLimitEnabled, infiniteLivesEnabled,
-    muted, setMuted, setScreen, setGameResult,
+    muted, setScreen, setGameResult,
   } = useApp()
 
   const stageRef  = useRef<HTMLDivElement>(null)
@@ -223,17 +223,8 @@ export default function GameScreen() {
         {/* HUD */}
         <div className="flex justify-between items-center mb-3">
           <div className="text-base tracking-widest">{hearts}</div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setMuted(!muted)}
-              className="text-[1.15rem] cursor-pointer opacity-60 hover:opacity-100 transition-opacity leading-none"
-              title={muted ? '소리 켜기' : '소리 끄기'}
-            >
-              {muted ? '🔇' : '🔊'}
-            </button>
-            <div className="font-black text-[0.92rem]">
-              {t('score_label', lang)} <span>{score}</span>
-            </div>
+          <div className="font-black text-[0.92rem]">
+            {t('score_label', lang)} <span>{score}</span>
           </div>
         </div>
 

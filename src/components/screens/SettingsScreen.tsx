@@ -5,19 +5,30 @@ import BackButton from '../ui/BackButton'
 import ModeButton from '../ui/ModeButton'
 
 export default function SettingsScreen() {
-  const { lang, setLang, setScreen } = useApp()
+  const { lang, setLang, muted, setMuted, setScreen } = useApp()
 
   return (
     <Card>
       <BackButton onClick={() => setScreen('landing')} label={t('back', lang)} />
-      <h1 className="font-black text-[1.35rem] mb-1 tracking-tight">{t('settings_title', lang)}</h1>
-      <p className="text-[0.86rem] opacity-75 leading-snug mb-4">{t('settings_lang_label', lang)}</p>
-      <div className="flex gap-2">
+      <h1 className="font-black text-[1.35rem] mb-4 tracking-tight">{t('settings_title', lang)}</h1>
+
+      <p className="text-[0.86rem] opacity-75 leading-snug mb-2">{t('settings_lang_label', lang)}</p>
+      <div className="flex gap-2 mb-5">
         <ModeButton active={lang === 'ko'} onClick={() => setLang('ko')}>
           {t('lang_ko', lang)}
         </ModeButton>
         <ModeButton active={lang === 'en'} onClick={() => setLang('en')}>
           {t('lang_en', lang)}
+        </ModeButton>
+      </div>
+
+      <p className="text-[0.86rem] opacity-75 leading-snug mb-2">{t('settings_mute_label', lang)}</p>
+      <div className="flex gap-2">
+        <ModeButton active={!muted} onClick={() => setMuted(false)}>
+          {t('settings_mute_on', lang)}
+        </ModeButton>
+        <ModeButton active={muted} onClick={() => setMuted(true)}>
+          {t('settings_mute_off', lang)}
         </ModeButton>
       </div>
     </Card>
