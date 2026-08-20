@@ -157,9 +157,9 @@ export default function ListScreen() {
           </div>
         ))}
 
-        <Button className="mt-1" onClick={() => setScreen('upload')}>
+        <button className="btn-read mt-1" onClick={() => setScreen('upload')}>
           {t('list_add_btn', lang)}
-        </Button>
+        </button>
       </Card>
     </>
   )

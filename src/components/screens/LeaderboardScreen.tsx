@@ -1,8 +1,36 @@
 import { useApp } from '../../context/AppContext'
 import { t } from '../../i18n'
-import { loadScores } from '../../utils/storage'
+import { loadScores, loadWrongWords, getProgress } from '../../utils/storage'
+import { BUILTIN_LIST_ID } from '../../data/builtinWords'
+import type { Lang } from '../../types'
 import Card from '../ui/Card'
 import BackButton from '../ui/BackButton'
+
+function ProgressRing({ pct, plays, lang }: { pct: number; plays: number; lang: Lang }) {
+  const r = 26
+  const circ = 2 * Math.PI * r
+  const offset = circ * (1 - pct / 100)
+  return (
+    <div className="landing-ring">
+      <svg width="68" height="68" viewBox="0 0 68 68" style={{ display: 'block' }}>
+        <circle cx="34" cy="34" r={r} fill="none" strokeWidth="5" className="ring-track" />
+        <circle
+          cx="34" cy="34" r={r}
+          fill="none" strokeWidth="5"
+          strokeDasharray={circ}
+          strokeDashoffset={offset}
+          strokeLinecap="round"
+          className="ring-fill"
+          style={{ transform: 'rotate(-90deg)', transformOrigin: '34px 34px', transition: 'stroke-dashoffset 1s ease' }}
+        />
+      </svg>
+      <div className="ring-inner">
+        <span className="ring-pct">{pct}%</span>
+        <span className="ring-sub">{lang === 'ko' ? `${plays} / 30회` : `${plays} / 30`}</span>
+      </div>
+    </div>
+  )
+}
 
 function formatDate(iso: string, lang: string) {
   try {
@@ -15,10 +43,35 @@ function formatDate(iso: string, lang: string) {
 export default function LeaderboardScreen() {
   const { lang, setScreen } = useApp()
   const scores = loadScores()
+  const wrongWords = loadWrongWords()
+  const progress = getProgress(BUILTIN_LIST_ID)
+  const progressPct = Math.min(100, Math.round(progress.plays / 30 * 100))
 
   return (
     <Card scrollable>
       <BackButton onClick={() => setScreen('landing')} label={t('back', lang)} />
+
+      <h1 className="font-black text-[1.6rem] mb-4 tracking-tight">{t('your_stats', lang)}</h1>
+
+      {/* Stats badges + progress ring */}
+      <div className="landing-stats-row">
+        <div className="landing-badges">
+          <div className="landing-badge">
+            <span className="badge-val">{progress.highScore || '–'}</span>
+            <span className="badge-lbl">BEST</span>
+          </div>
+          <div className="landing-badge">
+            <span className="badge-val">{progress.plays}</span>
+            <span className="badge-lbl">{lang === 'ko' ? '플레이' : 'PLAYS'}</span>
+          </div>
+          <div className="landing-badge">
+            <span className="badge-val">{wrongWords.length}</span>
+            <span className="badge-lbl">{lang === 'ko' ? '복습' : 'REVIEW'}</span>
+          </div>
+        </div>
+        <ProgressRing pct={progressPct} plays={progress.plays} lang={lang} />
+      </div>
+
       <h1 className="font-black text-[1.35rem] mb-4 tracking-tight">{t('leaderboard_title', lang)}</h1>
 
       {scores.length === 0 ? (

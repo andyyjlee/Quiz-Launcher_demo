@@ -1,8 +1,6 @@
 import { useApp } from '../../context/AppContext'
 import { t } from '../../i18n'
-import { loadWrongWords, REVIEW_LIST_ID, getProgress } from '../../utils/storage'
-import { BUILTIN_LIST_ID } from '../../data/builtinWords'
-import type { Lang } from '../../types'
+import { loadWrongWords, REVIEW_LIST_ID } from '../../utils/storage'
 import Card from '../ui/Card'
 
 function IconPlay() {
@@ -40,40 +38,10 @@ function IconGear() {
   )
 }
 
-function ProgressRing({ pct, plays, lang }: { pct: number; plays: number; lang: Lang }) {
-  const r = 26
-  const circ = 2 * Math.PI * r
-  const offset = circ * (1 - pct / 100)
-  return (
-    <div className="landing-ring">
-      <svg width="68" height="68" viewBox="0 0 68 68" style={{ display: 'block' }}>
-        <circle cx="34" cy="34" r={r} fill="none" strokeWidth="5" className="ring-track" />
-        <circle
-          cx="34" cy="34" r={r}
-          fill="none" strokeWidth="5"
-          strokeDasharray={circ}
-          strokeDashoffset={offset}
-          strokeLinecap="round"
-          className="ring-fill"
-          style={{ transform: 'rotate(-90deg)', transformOrigin: '34px 34px', transition: 'stroke-dashoffset 1s ease' }}
-        />
-      </svg>
-      <div className="ring-inner">
-        <span className="ring-pct">{pct}%</span>
-        <span className="ring-sub">{lang === 'ko' ? `${plays} / 30회` : `${plays} / 30`}</span>
-      </div>
-    </div>
-  )
-}
-
 export default function LandingScreen() {
   const { lang, setScreen, setCurrentList } = useApp()
   const wrongWords = loadWrongWords()
   const hasEnough = wrongWords.length >= 4
-  const progress = getProgress(BUILTIN_LIST_ID)
-
-  // Progress toward 30-play goal
-  const progressPct = Math.min(100, Math.round(progress.plays / 30 * 100))
 
   function startReview() {
     setCurrentList({
@@ -101,25 +69,6 @@ export default function LandingScreen() {
       {/* Header */}
       <h1 className="landing-title">{t('landing_title', lang)}</h1>
       <p className="landing-sub">{t('landing_subtitle', lang)}</p>
-
-      {/* Stats badges + progress ring */}
-      <div className="landing-stats-row">
-        <div className="landing-badges">
-          <div className="landing-badge">
-            <span className="badge-val">{progress.highScore || '–'}</span>
-            <span className="badge-lbl">BEST</span>
-          </div>
-          <div className="landing-badge">
-            <span className="badge-val">{progress.plays}</span>
-            <span className="badge-lbl">{lang === 'ko' ? '플레이' : 'PLAYS'}</span>
-          </div>
-          <div className="landing-badge">
-            <span className="badge-val">{wrongWords.length}</span>
-            <span className="badge-lbl">{lang === 'ko' ? '복습' : 'REVIEW'}</span>
-          </div>
-        </div>
-        <ProgressRing pct={progressPct} plays={progress.plays} lang={lang} />
-      </div>
 
       {/* Primary: New Game */}
       <button className="btn-start" onClick={() => setScreen('list')}>
