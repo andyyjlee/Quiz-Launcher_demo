@@ -267,19 +267,19 @@
   color: #DC2626;
 }
 
-/* Correct = Neon Green in Retro Arcade */
+/* Correct = dusty sage in Vintage LCD */
 [data-theme="vintage"] .opt-btn.correct {
-  background: #001F10;
-  border-color: #00FF88;
-  color: #00FF88;
-  box-shadow: 3px 3px 0 #00FF88;
+  background: #7A9858;
+  border-color: #2E2C18;
+  color: #2E2C18;
+  box-shadow: 3px 3px 0 #2E2C18;
 }
-/* Wrong = Neon Red in Retro Arcade */
+/* Wrong = faded rust in Vintage LCD */
 [data-theme="vintage"] .opt-btn.wrong {
-  background: #200000;
-  border-color: #FF3333;
-  color: #FF3333;
-  box-shadow: 3px 3px 0 #FF3333;
+  background: #8C4030;
+  border-color: #2E2C18;
+  color: #D4CF9C;
+  box-shadow: 3px 3px 0 #2E2C18;
 }
 
 /* Display / title font for Clean Blue */
@@ -292,49 +292,49 @@
 }
 
 /* ═══════════════════════════════════════════════════════
-   RETRO ARCADE COMPONENT OVERRIDES
+   VINTAGE LCD COMPONENT OVERRIDES
 ════════════════════════════════════════════════════════ */
 
-/* Card — dark panel with neon pink border */
+/* Card — parchment panel with dark olive border */
 [data-theme="vintage"] .card {
-  background: #100E22;
-  border-color: #FF2D78;
+  background: #D4CF9C;
+  border-color: #2E2C18;
 }
 
-/* Primary action button — neon pink */
+/* Primary action button — muted brick red */
 [data-theme="vintage"] .btn-neo {
-  background: #FF2D78;
-  border-color: #E8E4FF;
-  color: #E8E4FF;
+  background: #7B4038;
+  border-color: #2E2C18;
+  color: #D4CF9C;
 }
 
-/* Mode / toggle buttons — dark with muted purple border */
+/* Mode / toggle buttons — olive base, dark olive border */
 [data-theme="vintage"] .btn-mode {
-  background: #1C1830;
-  border-color: #4A3F7A;
-  color: #E8E4FF;
+  background: #C8C390;
+  border-color: #2E2C18;
+  color: #2E2C18;
 }
 [data-theme="vintage"] .btn-mode.active {
-  background: #FF2D78;
-  border-color: #E8E4FF;
-  color: #E8E4FF;
+  background: #B0A050;
+  border-color: #2E2C18;
+  color: #2E2C18;
 }
 
-/* Option answer buttons — dark base, idle muted purple border */
+/* Option answer buttons — parchment base, dark olive border */
 [data-theme="vintage"] .opt-btn {
-  background: #1C1830;
-  border-color: #4A3F7A;
-  color: #E8E4FF;
+  background: #D4CF9C;
+  border-color: #2E2C18;
+  color: #2E2C18;
 }
 [data-theme="vintage"] .opt-btn:hover:not(:disabled):not(.correct):not(.wrong):not(.hint) {
-  background: #221D40;
-  border-color: #00EEFF;
-  color: #00EEFF;
+  background: #BEB87A;
+  border-color: #2E2C18;
+  color: #2E2C18;
 }
 
-/* Quit-confirm modal cancel button — dark instead of white */
+/* Quit-confirm modal cancel button */
 [data-theme="vintage"] .bg-bg .bg-white {
-  background: #2A2448;
+  background: #D4CF9C;
 }
 
 /* ═══════════════════════════════════════════════════════
