@@ -22,7 +22,7 @@ interface AppState {
   timeLimitEnabled: boolean
   infiniteLivesEnabled: boolean
   muted: boolean
-  theme: 'playful' | 'clean'
+  theme: 'vintage' | 'clean'
   gameResult: GameResult | null
 
   setScreen: (s: Screen) => void
@@ -33,7 +33,7 @@ interface AppState {
   setTimeLimitEnabled: (v: boolean) => void
   setInfiniteLivesEnabled: (v: boolean) => void
   setMuted: (v: boolean) => void
-  setTheme: (v: 'playful' | 'clean') => void
+  setTheme: (v: 'vintage' | 'clean') => void
   setGameResult: (r: GameResult) => void
 }
 
@@ -49,7 +49,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [timeLimitEnabled, setTimeLimitEnabled] = useState(true)
   const [infiniteLivesEnabled, setInfiniteLivesEnabled] = useState(false)
   const [muted, setMutedState] = useState<boolean>(initial.muted ?? false)
-  const [theme, setThemeState] = useState<'playful' | 'clean'>(initial.theme ?? 'playful')
+  const [theme, setThemeState] = useState<'vintage' | 'clean'>(initial.theme ?? 'vintage')
   const [gameResult, setGameResult] = useState<GameResult | null>(null)
 
   function setLang(l: Lang) {
@@ -62,7 +62,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     saveSettings({ muted: v })
   }
 
-  function setTheme(v: 'playful' | 'clean') {
+  function setTheme(v: 'vintage' | 'clean') {
     setThemeState(v)
     saveSettings({ theme: v })
   }

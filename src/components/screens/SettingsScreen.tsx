@@ -37,8 +37,8 @@ export default function SettingsScreen() {
         <ModeButton active={theme === 'clean'} onClick={() => setTheme('clean')}>
           {t('settings_theme_clean', lang)}
         </ModeButton>
-        <ModeButton active={theme === 'playful'} onClick={() => setTheme('playful')}>
-          {t('settings_theme_playful', lang)}
+        <ModeButton active={theme === 'vintage'} onClick={() => setTheme('vintage')}>
+          {t('settings_theme_vintage', lang)}
         </ModeButton>
       </div>
     </Card>
