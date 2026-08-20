@@ -147,8 +147,8 @@
 }
 
 /* ═══════════════════════════════════════════════════════
-   COMPONENT STYLES (Playful as base — these are the
-   default styles that match the existing Playful design)
+   COMPONENT STYLES (shared base styles — theme-agnostic
+   defaults overridden per-theme below)
 ════════════════════════════════════════════════════════ */
 
 @layer components {
