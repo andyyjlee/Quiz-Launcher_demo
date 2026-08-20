@@ -61,10 +61,10 @@
 
 [data-theme="vintage"] {
   /* ── Base Colors ── */
-  --color-primary:   #7B4038;   /* Muted brick red  – main CTA & borders  */
+  --color-primary:   #6A7C4A;   /* Phosphor sage green – main CTA & borders */
   --color-secondary: #6A7C4A;   /* Dusty sage green – secondary accent     */
   --color-accent:    #B0A050;   /* Faded amber      – scores & highlights  */
-  --color-bg:        #C8C390;   /* Warm olive       – LCD panel background */
+  --color-bg:        #000000;   /* Black            – LCD panel background */
   --color-ink:       #2E2C18;   /* Dark olive       – body text            */
   --color-danger:    #8C4030;   /* Faded rust       – wrong / danger       */
 
@@ -75,26 +75,26 @@
   --shadow-pressed: 1px 1px 0 #2E2C18;
 
   /* ── Progress Bars ── */
-  --timer-track-bg: #AEA870;
-  --combo-track-bg: #AEA870;
-  --timer-fill:     linear-gradient(90deg, #7B4038, #B0A050);
-  --combo-fill:     linear-gradient(90deg, #6A7C4A, #B0A050);
+  --timer-track-bg: #2E2C18;
+  --combo-track-bg: #2E2C18;
+  --timer-fill:     linear-gradient(90deg, #5C9040, #C8A030);
+  --combo-fill:     linear-gradient(90deg, #5C9040, #C8A030);
 
   /* ── Misc ── */
-  --footer-text: rgba(46, 44, 24, 0.40);
+  --footer-text: rgba(174, 168, 112, 0.60);
 
   /* ── Landing Screen ── */
-  --landing-title-gradient: linear-gradient(120deg, #7B4038 0%, #6A7C4A 100%);
+  --landing-title-gradient: linear-gradient(120deg, #4A6B30 0%, #B0A050 100%);
   --badge-bg:          #D4CF9C;
   --badge-border:      #2E2C18;
   --badge-val-color:   #2E2C18;
-  --ring-track:        #AEA870;
-  --ring-fill:         #7B4038;
+  --ring-track:        #181C08;
+  --ring-fill:         #5C9040;
   --preview-bg:        #D4CF9C;
-  --preview-accent:    #7B4038;
+  --preview-accent:    #6A7C4A;
 
   /* ── Buttons ── */
-  --btn-start-bg:           #7B4038;
+  --btn-start-bg:           #6A7C4A;
   --btn-start-border:       #2E2C18;
   --btn-start-color:        #D4CF9C;
   --btn-start-shadow:       4px 4px 0 #2E2C18;
@@ -105,10 +105,10 @@
   --badge-count-bg:         #B0A050;
   --badge-count-color:      #2E2C18;
   --settings-btn-color:     #2E2C18;
-  --settings-btn-hover-color: #7B4038;
-  --btn-read-bg:            #6A7C4A;
+  --settings-btn-hover-color: #6A7C4A;
+  --btn-read-bg:            #B0A050;
   --btn-read-border:        #2E2C18;
-  --btn-read-color:         #D4CF9C;
+  --btn-read-color:         #2E2C18;
   --btn-read-shadow:        4px 4px 0 #2E2C18;
 }
 
@@ -204,8 +204,8 @@
 }
 /* Vintage LCD body — dot-matrix texture */
 [data-theme="vintage"] body {
-  background-color: #C8C390;
-  background-image: radial-gradient(circle, rgba(46,44,24,0.10) 1px, transparent 1px);
+  background-color: #000000;
+  background-image: radial-gradient(circle, rgba(107,124,74,0.55) 1px, transparent 1px);
   background-size: 4px 4px;
   font-family: 'Space Grotesk', 'Noto Sans KR', sans-serif;
 }
@@ -301,9 +301,9 @@
   border-color: #2E2C18;
 }
 
-/* Primary action button — muted brick red */
+/* Primary action button — phosphor sage green */
 [data-theme="vintage"] .btn-neo {
-  background: #7B4038;
+  background: #6A7C4A;
   border-color: #2E2C18;
   color: #D4CF9C;
 }
@@ -332,9 +332,14 @@
   color: #2E2C18;
 }
 
+/* Quit-confirm modal — parchment background so text is readable */
+[data-theme="vintage"] .bg-black\/60 .bg-bg {
+  background: #D4CF9C;
+  color: #2E2C18;
+}
 /* Quit-confirm modal cancel button */
 [data-theme="vintage"] .bg-bg .bg-white {
-  background: #D4CF9C;
+  background: #C8C390;
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -388,6 +393,9 @@
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+}
+[data-theme="vintage"] .landing-title {
+  filter: brightness(0.68) saturate(1.35);
 }
 
 .landing-sub {

@@ -136,7 +136,7 @@ export default function ResultScreen() {
           <div className="text-[0.8rem] font-bold mb-[4px]">{t('result_wrong_title', lang)}</div>
           {wrongLog.map((w, i) => (
             <div key={i} className="text-[0.8rem] py-[5px] border-b border-black/[0.08]">
-              <b className="text-secondary">{w.word}</b>
+              <b className="text-ink">{w.word}</b>
               {w.reading ? ` (${w.reading})` : ''} — {getMeaning(w, lang)}
             </div>
           ))}

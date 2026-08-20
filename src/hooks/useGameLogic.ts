@@ -74,6 +74,7 @@ export function useGameLogic({
   const [timerPct,    setTimerPct]    = useState(1)
   const [showExample, setShowExample] = useState(false)
   const [answered,    setAnswered]    = useState(false)
+  const [questionKey, setQuestionKey] = useState(0)
 
   // ── nextQuestion stored in a ref so handleAnswer always calls the latest ─
   const nextQuestionRef = useRef<() => void>(() => {})
@@ -188,6 +189,7 @@ export function useGameLogic({
     setShowExample(false)
     answeredRef.current = false
     setAnswered(false)
+    setQuestionKey(prev => prev + 1)
 
     if (qIndexRef.current >= orderRef.current.length) refillOrder()
     const item = poolRef.current[orderRef.current[qIndexRef.current]]
@@ -260,7 +262,7 @@ export function useGameLogic({
   }, [])
 
   return {
-    score, lives, streak, feverLeft, currentWord, options, timerPct, showExample, answered,
+    score, lives, streak, feverLeft, currentWord, options, timerPct, showExample, answered, questionKey,
     startGame, answerByIndex, optionBtnsRef,
   }
 }

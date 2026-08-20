@@ -116,7 +116,7 @@ export default function GameScreen() {
   }, [currentList, lang, setGameResult, setScreen])
 
   const {
-    score, lives, streak, feverLeft, currentWord, options, timerPct, showExample, answered,
+    score, lives, streak, feverLeft, currentWord, options, timerPct, showExample, answered, questionKey,
     startGame, answerByIndex, optionBtnsRef,
   } = useGameLogic({
     wordList: currentList!,
@@ -285,7 +285,7 @@ export default function GameScreen() {
         <div className="grid grid-cols-2 gap-[10px]">
           {options.map((opt, i) => (
             <button
-              key={i}
+              key={`${questionKey}-${i}`}
               ref={el => { optionBtnsRef.current[i] = el }}
               onClick={() => answerByIndex(i)}
               className={`opt-btn ${opt.state}`}
