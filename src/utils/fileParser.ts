@@ -2,6 +2,68 @@ import Papa from 'papaparse'
 import * as XLSX from 'xlsx'
 import type { Word } from '../types'
 
+export function scriptScore(s: string): { ja: number; ko: number; kanji: number } {
+  const chars = Array.from(s).filter(c => !/\s/.test(c))
+  if (chars.length === 0) return { ja: 0, ko: 0, kanji: 0 }
+
+  let ja = 0
+  let ko = 0
+  let kanji = 0
+  for (const c of chars) {
+    const code = c.codePointAt(0)!
+    const isHiragana = code >= 0x3040 && code <= 0x309f
+    const isKatakana = code >= 0x30a0 && code <= 0x30ff
+    const isKanji = code >= 0x4e00 && code <= 0x9fff
+    if (isHiragana || isKatakana || isKanji) ja++
+    if (isKanji) kanji++
+    if (code >= 0xac00 && code <= 0xd7a3) ko++
+  }
+  return { ja: ja / chars.length, ko: ko / chars.length, kanji: kanji / chars.length }
+}
+
+const DETECTION_THRESHOLD = 0.3
+
+export function detectColumns(rows: string[][]): { wordCol: number; meaningCol: number } | null {
+  const colCount = rows.reduce((max, r) => Math.max(max, r.length), 0)
+  if (colCount < 2) return null
+
+  const totals = Array.from({ length: colCount }, () => ({ ja: 0, ko: 0, kanji: 0, n: 0 }))
+  for (const row of rows) {
+    for (let c = 0; c < colCount; c++) {
+      const cell = row[c]
+      if (!cell || !cell.trim()) continue
+      const score = scriptScore(cell)
+      totals[c].ja += score.ja
+      totals[c].ko += score.ko
+      totals[c].kanji += score.kanji
+      totals[c].n++
+    }
+  }
+
+  const avg = totals.map(t => ({
+    ja: t.n ? t.ja / t.n : 0,
+    ko: t.n ? t.ko / t.n : 0,
+    kanji: t.n ? t.kanji / t.n : 0,
+  }))
+
+  let wordCol = 0
+  for (let c = 1; c < avg.length; c++) {
+    const cur = avg[c]
+    const best = avg[wordCol]
+    if (cur.ja > best.ja || (cur.ja === best.ja && cur.kanji > best.kanji)) wordCol = c
+  }
+  if (avg[wordCol].ja < DETECTION_THRESHOLD) return null
+
+  let meaningCol = -1
+  for (let c = 0; c < avg.length; c++) {
+    if (c === wordCol) continue
+    if (meaningCol === -1 || avg[c].ko > avg[meaningCol].ko) meaningCol = c
+  }
+  if (meaningCol === -1 || avg[meaningCol].ko < DETECTION_THRESHOLD) return null
+
+  return { wordCol, meaningCol }
+}
+
 function rowsToWords(rows: string[][]): Word[] {
   return rows
     .slice(1)
