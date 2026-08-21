@@ -20,11 +20,15 @@ export default function UploadScreen() {
     const file = e.target.files?.[0]
     if (!file) return
     e.target.value = ''
-    setStatus(null)
+    setStatus({ msg: t('upload_parsing', lang), ok: true })
     setParsedWords([])
     setFileName(file.name)
     try {
       const words = await parseFile(file)
+      if (words.length === 0) {
+        setStatus({ msg: t('upload_error_no_words', lang), ok: false })
+        return
+      }
       if (words.length < 4) {
         setStatus({ msg: t('upload_error_empty', lang), ok: false })
         return
@@ -79,7 +83,7 @@ export default function UploadScreen() {
         <input
           ref={fileRef}
           type="file"
-          accept=".csv,.xlsx,.xls,.docx"
+          accept=".csv,.xlsx,.xls,.docx,.pdf"
           onChange={handleFile}
           className="sr-only"
         />
