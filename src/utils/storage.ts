@@ -66,6 +66,29 @@ export function deleteProgress(listId: string) {
   try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(all)) } catch { /* noop */ }
 }
 
+// Known words (per-list "I've memorized this" marks, persisted across sessions)
+const KNOWN_WORDS_KEY = 'vocabgame_knownwords_v1'
+function loadAllKnownWords(): Record<string, string[]> {
+  try { return JSON.parse(localStorage.getItem(KNOWN_WORDS_KEY) ?? 'null') || {} }
+  catch { return {} }
+}
+function saveAllKnownWords(all: Record<string, string[]>) {
+  try { localStorage.setItem(KNOWN_WORDS_KEY, JSON.stringify(all)) } catch { /* noop */ }
+}
+export function loadKnownWords(listId: string): Set<string> {
+  return new Set(loadAllKnownWords()[listId] ?? [])
+}
+export function saveKnownWords(listId: string, known: Set<string>) {
+  const all = loadAllKnownWords()
+  all[listId] = [...known]
+  saveAllKnownWords(all)
+}
+export function clearKnownWords(listId: string) {
+  const all = loadAllKnownWords()
+  delete all[listId]
+  saveAllKnownWords(all)
+}
+
 // Scores
 export function loadScores(): ScoreEntry[] {
   try { return JSON.parse(localStorage.getItem(SCORES_KEY) ?? 'null') || [] }
