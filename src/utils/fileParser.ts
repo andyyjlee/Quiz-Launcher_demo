@@ -125,6 +125,18 @@ export function groupIntoGrid(
   })
 }
 
+function rowsToWords(rows: string[][]): Word[] {
+  const cols = detectColumns(rows)
+  if (!cols) return []
+  const { wordCol, meaningCol } = cols
+  return rows
+    .map(r => ({
+      word:    (r[wordCol] != null ? String(r[wordCol]) : '').trim(),
+      meaning: (r[meaningCol] != null ? String(r[meaningCol]) : '').trim(),
+    }))
+    .filter(w => w.word && w.meaning && scriptScore(w.word).ja > 0 && scriptScore(w.meaning).ko > 0)
+}
+
 async function parsePdf(file: File): Promise<Word[]> {
   const pdfjsLib = await import('pdfjs-dist')
   pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
@@ -146,18 +158,6 @@ async function parsePdf(file: File): Promise<Word[]> {
   }
 
   return rowsToWords(allRows)
-}
-
-function rowsToWords(rows: string[][]): Word[] {
-  const cols = detectColumns(rows)
-  if (!cols) return []
-  const { wordCol, meaningCol } = cols
-  return rows
-    .map(r => ({
-      word:    (r[wordCol] != null ? String(r[wordCol]) : '').trim(),
-      meaning: (r[meaningCol] != null ? String(r[meaningCol]) : '').trim(),
-    }))
-    .filter(w => w.word && w.meaning && scriptScore(w.word).ja > 0 && scriptScore(w.meaning).ko > 0)
 }
 
 export async function parseFile(file: File): Promise<Word[]> {
