@@ -143,6 +143,17 @@ describe('CSV parsing via parseFile (exercises rowsToWords)', () => {
     ])
   })
 
+  it('excludes a Japanese-language header row (単語/意味), which is not caught by ja-only filtering', async () => {
+    const csv = '単語,意味\n食べる,먹다\n飲む,마시다\n見る,보다\n聞く,듣다\n'
+    const words = await parseFile(csvFile(csv))
+    expect(words).toEqual([
+      { word: '食べる', meaning: '먹다' },
+      { word: '飲む', meaning: '마시다' },
+      { word: '見る', meaning: '보다' },
+      { word: '聞く', meaning: '듣다' },
+    ])
+  })
+
   it('returns an empty array when no Japanese/Korean columns are found', async () => {
     const csv = 'word,meaning\napple,fruit\nbanana,fruit\n'
     const words = await parseFile(csvFile(csv))

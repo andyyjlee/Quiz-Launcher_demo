@@ -151,7 +151,7 @@ function rowsToWords(rows: string[][]): Word[] {
       word:    (r[wordCol] != null ? String(r[wordCol]) : '').trim(),
       meaning: (r[meaningCol] != null ? String(r[meaningCol]) : '').trim(),
     }))
-    .filter(w => w.word && w.meaning && scriptScore(w.word).ja > 0)
+    .filter(w => w.word && w.meaning && scriptScore(w.word).ja > 0 && scriptScore(w.meaning).ko > 0)
 }
 
 export async function parseFile(file: File): Promise<Word[]> {
