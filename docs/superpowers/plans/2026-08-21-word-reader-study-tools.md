@@ -4,7 +4,7 @@
 
 **Goal:** Add three study tools to the "list open" view of `WordReaderScreen` — a hide/show-meaning toggle, a shuffle toggle with reshuffle, and a per-word "known" checkbox with a hide-known filter and reset — as specified in `docs/superpowers/specs/2026-08-21-word-reader-study-tools-design.md`.
 
-**Architecture:** All new UI state lives as local `useState` in `WordReaderScreen.tsx` (no new hook/context — see spec's "Component Approach"). A new pure `shuffleArray` utility handles reordering. Known-word marks are persisted per list ID via three new functions in `storage.ts`, following the exact pattern already used by `loadAllProgress`/`getProgress`/`saveProgress`/`deleteProgress`.
+**Architecture:** All new UI state lives as local `useState` in `WordReaderScreen.tsx` (no new hook/context — see spec's "Component Approach"). Reordering reuses the existing `shuffle` utility in `src/utils/shuffle.ts` (already used by `src/hooks/useGameLogic.ts` for quiz-answer randomization — Task 1 discovered this during implementation and added test coverage for it instead of introducing a duplicate). Known-word marks are persisted per list ID via three new functions in `storage.ts`, following the exact pattern already used by `loadAllProgress`/`getProgress`/`saveProgress`/`deleteProgress`.
 
 **Tech Stack:** React 18 + TypeScript, Vite, Tailwind (via `@apply` in `src/index.css`), Vitest for the one pure-logic unit test.
 
@@ -16,96 +16,101 @@
 - i18n substitution follows the existing pattern exactly: `t(key, lang).replace('{placeholder}', String(value))` — see `GameScreen.tsx:203`, `LandingScreen.tsx:112`, `StartScreen.tsx:90`. There is no templating engine in `t()` itself.
 - Confirmation dialogs reuse the existing global `.modal-overlay.modal-overlay--fixed` / `.modal-panel` / `.modal-title` / `.modal-body` / `.modal-actions` CSS (defined in `src/index.css:339-393`) and the `Button` component's `plain`/`danger` variants — mirror `ListScreen.tsx`'s delete-confirm block exactly (lines 66-94), not `GameScreen.tsx`'s (which uses the non-`--fixed` overlay because it has its own positioned wrapper).
 - Toggle buttons reuse the existing `ModeButton` component (`src/components/ui/ModeButton.tsx`) for visual consistency with other toggles in the app (e.g. category/mode selectors).
-- Per the spec's Testing section: only the new pure `shuffleArray` utility gets an automated unit test (matches the project's existing pattern — `fileParser.test.ts` only tests pure functions; `storage.ts` has zero test coverage today because it depends on `localStorage`, and `vite.config.ts` runs tests in `environment: 'node'` with no DOM/localStorage polyfill). Everything else is verified manually in the browser, per this project's established convention for UI changes.
+- Per the spec's Testing section: only the pure `shuffle` utility gets an automated unit test (matches the project's existing pattern — `fileParser.test.ts` only tests pure functions; `storage.ts` has zero test coverage today because it depends on `localStorage`, and `vite.config.ts` runs tests in `environment: 'node'` with no DOM/localStorage polyfill). Everything else is verified manually in the browser, per this project's established convention for UI changes.
 
 ---
 
-### Task 1: `shuffleArray` utility
+### Task 1: Add test coverage for the existing `shuffle` utility
+
+**Note (added after Task 1 was first attempted):** the original version of this
+task called for *creating* a new `shuffleArray` utility. During implementation
+it turned out `src/utils/shuffle.ts` already exports a `shuffle<T>(arr: T[]): T[]`
+function — a Fisher–Yates shuffle already consumed by `src/hooks/useGameLogic.ts`
+for quiz-answer randomization. The first attempt overwrote that file with a
+duplicate `shuffleArray` function, which deleted the `shuffle` export and broke
+`useGameLogic.ts`'s import (confirmed via `npx tsc --noEmit`:
+`error TS2305: Module '"../utils/shuffle"' has no exported member 'shuffle'`).
+That commit was corrected before proceeding. This task is revised below to
+reuse the existing function and just add the test coverage it never had.
 
 **Files:**
-- Create: `src/utils/shuffle.ts`
-- Test: `src/utils/shuffle.test.ts`
+- Test: `src/utils/shuffle.test.ts` (create)
 
 **Interfaces:**
-- Produces: `shuffleArray<T>(items: T[]): T[]` — returns a new array (does not mutate the input) containing the same elements in randomized order.
+- Consumes: the existing `shuffle<T>(arr: T[]): T[]` function already exported
+  from `src/utils/shuffle.ts`. **Do not rename, move, or modify this
+  function or its export** — `src/hooks/useGameLogic.ts` imports it and must
+  keep working unchanged.
+- Produces: no new exports. This task adds test coverage only.
 
-- [ ] **Step 1: Write the failing test**
+- [ ] **Step 1: Write tests for the existing implementation**
 
 Create `src/utils/shuffle.test.ts`:
 
 ```ts
 import { describe, it, expect } from 'vitest'
-import { shuffleArray } from './shuffle'
+import { shuffle } from './shuffle'
 
-describe('shuffleArray', () => {
+describe('shuffle', () => {
   it('returns an array with the same length', () => {
     const input = [1, 2, 3, 4, 5]
-    expect(shuffleArray(input)).toHaveLength(5)
+    expect(shuffle(input)).toHaveLength(5)
   })
 
   it('returns an array with the same elements (order-independent)', () => {
     const input = ['a', 'b', 'c', 'd']
-    const result = shuffleArray(input)
+    const result = shuffle(input)
     expect([...result].sort()).toEqual([...input].sort())
   })
 
   it('does not mutate the input array', () => {
     const input = [1, 2, 3, 4, 5]
     const original = [...input]
-    shuffleArray(input)
+    shuffle(input)
     expect(input).toEqual(original)
   })
 
   it('returns a new array reference, not the same one', () => {
     const input = [1, 2, 3]
-    expect(shuffleArray(input)).not.toBe(input)
+    expect(shuffle(input)).not.toBe(input)
   })
 
   it('handles an empty array', () => {
-    expect(shuffleArray([])).toEqual([])
+    expect(shuffle([])).toEqual([])
   })
 
   it('handles a single-element array', () => {
-    expect(shuffleArray([1])).toEqual([1])
+    expect(shuffle([1])).toEqual([1])
   })
 })
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [ ] **Step 2: Run the test and confirm it passes**
 
 Run: `npx vitest run src/utils/shuffle.test.ts`
-Expected: FAIL — `Cannot find module './shuffle'` (or similar "no such file").
+Expected: PASS — 6 tests passed. This is testing pre-existing, already-correct
+code, so there is no RED phase here. If any test fails, stop and report
+BLOCKED — it means `shuffle` behaves differently than assumed, and its
+existing consumer (`src/hooks/useGameLogic.ts`) needs to be checked before
+anything else proceeds.
 
-- [ ] **Step 3: Write minimal implementation**
-
-Create `src/utils/shuffle.ts`:
-
-```ts
-export function shuffleArray<T>(items: T[]): T[] {
-  const result = [...items]
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[result[i], result[j]] = [result[j], result[i]]
-  }
-  return result
-}
-```
-
-- [ ] **Step 4: Run test to verify it passes**
-
-Run: `npx vitest run src/utils/shuffle.test.ts`
-Expected: PASS — 6 tests passed.
-
-- [ ] **Step 5: Run the full test suite to confirm no regressions**
+- [ ] **Step 3: Run the full test suite to confirm no regressions**
 
 Run: `npm test`
-Expected: PASS — all existing `fileParser.test.ts` tests plus the new `shuffle.test.ts` tests pass.
+Expected: PASS — all existing tests plus the new `shuffle.test.ts` tests pass.
 
-- [ ] **Step 6: Commit**
+- [ ] **Step 4: Type-check**
+
+Run: `npx tsc --noEmit`
+Expected: no errors. This confirms `src/hooks/useGameLogic.ts`'s existing
+`import { shuffle } from '../utils/shuffle'` still resolves — this task must
+not touch `shuffle.ts`'s exports.
+
+- [ ] **Step 5: Commit**
 
 ```bash
-git add src/utils/shuffle.ts src/utils/shuffle.test.ts
-git commit -m "feat: add shuffleArray utility for word reader shuffle mode"
+git add src/utils/shuffle.test.ts
+git commit -m "test: add coverage for the existing shuffle utility"
 ```
 
 ---
@@ -203,7 +208,7 @@ git commit -m "feat: add known-words storage and word reader i18n keys"
 - Modify: `src/index.css` (add toolbar/reshuffle/masked-meaning styles after the existing `.word-reader-meaning` rule, currently ending at line 925; add two selectors to the shared `:focus-visible` list at lines 405-418)
 
 **Interfaces:**
-- Consumes: `shuffleArray` from `./shuffle` (Task 1).
+- Consumes: the existing `shuffle` function from `../../utils/shuffle` (test-covered by Task 1; do not modify it — `useGameLogic.ts` also depends on it).
 - Produces: no new exports — this is a leaf screen component. Task 4 will further modify this same file.
 
 - [ ] **Step 1: Replace `src/components/screens/WordReaderScreen.tsx`**
@@ -213,7 +218,7 @@ import { useMemo, useState } from 'react'
 import { useApp } from '../../context/AppContext'
 import { t } from '../../i18n'
 import { loadAllWordLists } from '../../utils/storage'
-import { shuffleArray } from '../../utils/shuffle'
+import { shuffle } from '../../utils/shuffle'
 import type { WordList } from '../../types'
 import BackButton from '../ui/BackButton'
 import Card from '../ui/Card'
@@ -233,7 +238,7 @@ export default function WordReaderScreen() {
   const orderedWords = useMemo(() => {
     if (!selectedList) return []
     const indexed = selectedList.words.map((w, i) => ({ w, i }))
-    return shuffled ? shuffleArray(indexed) : indexed
+    return shuffled ? shuffle(indexed) : indexed
   }, [selectedList, shuffled, shuffleSeed])
 
   if (!selectedList) {
@@ -404,7 +409,7 @@ import { useMemo, useState } from 'react'
 import { useApp } from '../../context/AppContext'
 import { t } from '../../i18n'
 import { loadAllWordLists, loadKnownWords, saveKnownWords, clearKnownWords } from '../../utils/storage'
-import { shuffleArray } from '../../utils/shuffle'
+import { shuffle } from '../../utils/shuffle'
 import type { WordList } from '../../types'
 import BackButton from '../ui/BackButton'
 import Button from '../ui/Button'
@@ -428,7 +433,7 @@ export default function WordReaderScreen() {
   const orderedWords = useMemo(() => {
     if (!selectedList) return []
     const indexed = selectedList.words.map((w, i) => ({ w, i }))
-    const ordered = shuffled ? shuffleArray(indexed) : indexed
+    const ordered = shuffled ? shuffle(indexed) : indexed
     return hideKnown ? ordered.filter(({ w }) => !knownWords.has(w.word)) : ordered
   }, [selectedList, shuffled, shuffleSeed, hideKnown, knownWords])
 
