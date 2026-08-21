@@ -20,7 +20,7 @@ export default function UploadScreen() {
     const file = e.target.files?.[0]
     if (!file) return
     e.target.value = ''
-    setStatus(null)
+    setStatus({ msg: t('upload_parsing', lang), ok: true })
     setParsedWords([])
     setFileName(file.name)
     try {
