@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import * as XLSX from 'xlsx'
 import { scriptScore, detectColumns } from './fileParser'
 
 describe('scriptScore', () => {
@@ -138,6 +139,52 @@ describe('CSV parsing via parseFile (exercises rowsToWords)', () => {
 })
 
 import { groupIntoGrid, type PositionedText } from './fileParser'
+
+function xlsxFile(rows: unknown[][]): File {
+  const wb = XLSX.utils.book_new()
+  const sheet = XLSX.utils.aoa_to_sheet(rows)
+  XLSX.utils.book_append_sheet(wb, sheet, 'Sheet1')
+  const buf = XLSX.write(wb, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer
+  return new File([buf], 'test.xlsx', {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  })
+}
+
+describe('XLSX parsing via parseFile', () => {
+  it('parses a standard 2-column sheet with a header row (regression)', async () => {
+    const rows = [
+      ['단어', '뜻'],
+      ['食べる', '먹다'],
+      ['飲む', '마시다'],
+      ['見る', '보다'],
+      ['聞く', '듣다'],
+    ]
+    const words = await parseFile(xlsxFile(rows))
+    expect(words).toEqual([
+      { word: '食べる', meaning: '먹다' },
+      { word: '飲む', meaning: '마시다' },
+      { word: '見る', meaning: '보다' },
+      { word: '聞く', meaning: '듣다' },
+    ])
+  })
+
+  it('does not crash on a sheet with an extra numeric column (e.g. a 번호 index column)', async () => {
+    const rows: unknown[][] = [
+      ['번호', '단어', '뜻'],
+      [1, '食べる', '먹다'],
+      [2, '飲む', '마시다'],
+      [3, '見る', '보다'],
+      [4, '聞く', '듣다'],
+    ]
+    const words = await parseFile(xlsxFile(rows))
+    expect(words).toEqual([
+      { word: '食べる', meaning: '먹다' },
+      { word: '飲む', meaning: '마시다' },
+      { word: '見る', meaning: '보다' },
+      { word: '聞く', meaning: '듣다' },
+    ])
+  })
+})
 
 describe('groupIntoGrid', () => {
   it('groups items with close y-coordinates into the same row, sorted top to bottom', () => {

@@ -30,8 +30,8 @@ export function detectColumns(rows: string[][]): { wordCol: number; meaningCol: 
   const totals = Array.from({ length: colCount }, () => ({ ja: 0, ko: 0, kanji: 0, n: 0 }))
   for (const row of rows) {
     for (let c = 0; c < colCount; c++) {
-      const cell = row[c]
-      if (!cell || !cell.trim()) continue
+      const cell = row[c] == null ? '' : String(row[c])
+      if (!cell.trim()) continue
       const score = scriptScore(cell)
       totals[c].ja += score.ja
       totals[c].ko += score.ko
@@ -158,7 +158,8 @@ export async function parseFile(file: File): Promise<Word[]> {
     const buf = await file.arrayBuffer()
     const wb = XLSX.read(buf, { type: 'array' })
     const sheet = wb.Sheets[wb.SheetNames[0]]
-    const rows: string[][] = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' })
+    const raw = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, defval: '' })
+    const rows: string[][] = raw.map(r => r.map(c => (c == null ? '' : String(c))))
     return rowsToWords(rows)
   }
 
