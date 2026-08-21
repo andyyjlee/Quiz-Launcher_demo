@@ -80,6 +80,9 @@ export interface PositionedText {
   width: number
 }
 
+// yTolerance and xGap are in PDF user-space points (the coordinate system
+// pdfjs-dist reports text positions in), so these defaults are only
+// meaningful at that scale.
 export function groupIntoGrid(
   items: PositionedText[],
   yTolerance = 3,
@@ -109,6 +112,9 @@ export function groupIntoGrid(
         cells.push(cellText.trim())
         cellText = ''
       } else if (cellText && gap > 1) {
+        // A gap of ~1pt or less is glyph kerning within the same run (no
+        // space in the source text); anything wider than that but still
+        // under xGap is a real space-joined token within the same cell.
         cellText += ' '
       }
       cellText += item.str

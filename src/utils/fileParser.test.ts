@@ -1,6 +1,23 @@
 import { describe, it, expect } from 'vitest'
 import * as XLSX from 'xlsx'
-import { scriptScore, detectColumns } from './fileParser'
+import { scriptScore, detectColumns, parseFile, groupIntoGrid, type PositionedText } from './fileParser'
+
+// rowsToWords itself isn't exported (internal to parseFile's CSV/XLSX/DOCX/PDF
+// branches), so these tests exercise it indirectly through a CSV/XLSX File —
+// the thinnest public entry point that reaches it.
+function csvFile(text: string): File {
+  return new File([text], 'test.csv', { type: 'text/csv' })
+}
+
+function xlsxFile(rows: unknown[][]): File {
+  const wb = XLSX.utils.book_new()
+  const sheet = XLSX.utils.aoa_to_sheet(rows)
+  XLSX.utils.book_append_sheet(wb, sheet, 'Sheet1')
+  const buf = XLSX.write(wb, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer
+  return new File([buf], 'test.xlsx', {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  })
+}
 
 describe('scriptScore', () => {
   it('scores pure hiragana/katakana/kanji as fully Japanese', () => {
@@ -100,15 +117,6 @@ describe('detectColumns', () => {
   })
 })
 
-import { parseFile } from './fileParser'
-
-// rowsToWords itself isn't exported (internal to parseFile's CSV/XLSX/DOCX/PDF
-// branches), so these tests exercise it indirectly through a CSV File — the
-// thinnest public entry point that reaches it.
-function csvFile(text: string): File {
-  return new File([text], 'test.csv', { type: 'text/csv' })
-}
-
 describe('CSV parsing via parseFile (exercises rowsToWords)', () => {
   it('parses a standard 2-column file with a header row (regression)', async () => {
     const csv = '단어,뜻\n食べる,먹다\n飲む,마시다\n見る,보다\n聞く,듣다\n'
@@ -160,18 +168,6 @@ describe('CSV parsing via parseFile (exercises rowsToWords)', () => {
     expect(words).toEqual([])
   })
 })
-
-import { groupIntoGrid, type PositionedText } from './fileParser'
-
-function xlsxFile(rows: unknown[][]): File {
-  const wb = XLSX.utils.book_new()
-  const sheet = XLSX.utils.aoa_to_sheet(rows)
-  XLSX.utils.book_append_sheet(wb, sheet, 'Sheet1')
-  const buf = XLSX.write(wb, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer
-  return new File([buf], 'test.xlsx', {
-    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  })
-}
 
 describe('XLSX parsing via parseFile', () => {
   it('parses a standard 2-column sheet with a header row (regression)', async () => {
@@ -242,5 +238,19 @@ describe('groupIntoGrid', () => {
 
   it('returns an empty array for empty input', () => {
     expect(groupIntoGrid([])).toEqual([])
+  })
+
+  it('treats a gap of exactly 1 as kerning (no space) and a gap of exactly 2 as a real space', () => {
+    const noSpace: PositionedText[] = [
+      { str: 'A', x: 0, y: 0, width: 10 },   // ends at x=10
+      { str: 'B', x: 11, y: 0, width: 10 },  // gap of exactly 1 -> same glyph run, no space
+    ]
+    expect(groupIntoGrid(noSpace)).toEqual([['AB']])
+
+    const withSpace: PositionedText[] = [
+      { str: 'A', x: 0, y: 0, width: 10 },   // ends at x=10
+      { str: 'B', x: 12, y: 0, width: 10 },  // gap of exactly 2 -> space-joined token
+    ]
+    expect(groupIntoGrid(withSpace)).toEqual([['A B']])
   })
 })
