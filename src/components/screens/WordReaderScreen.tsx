@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useApp } from '../../context/AppContext'
+import { t } from '../../i18n'
 import { loadAllWordLists } from '../../utils/storage'
 import type { WordList } from '../../types'
 import BackButton from '../ui/BackButton'
@@ -16,14 +17,14 @@ export default function WordReaderScreen() {
       <Card>
         <BackButton
           onClick={() => setScreen('landing')}
-          label={lang === 'ko' ? '◀ 뒤로' : '◀ Back'}
+          label={t('back', lang)}
         />
-        <h2 className="word-reader-title">
-          {lang === 'ko' ? '단어장 선택' : 'Choose a Word List'}
-        </h2>
+        <h1 className="word-reader-title">
+          {t('list_title_play', lang)}
+        </h1>
         <div className="word-reader-list-items">
           {allLists.map(list => {
-            const name = list.name ?? (lang === 'ko' ? '이름 없는 단어장' : 'Untitled List')
+            const name = list.name ?? t('untitled_list', lang)
             return (
               <button
                 key={list.id}
@@ -33,7 +34,7 @@ export default function WordReaderScreen() {
                 <div className="word-reader-list-info">
                   <span className="word-reader-list-name">{name}</span>
                   <span className="word-reader-list-count">
-                    {list.words.length}{lang === 'ko' ? '개 단어' : ' words'}
+                    {list.words.length}{t('list_count_suffix', lang)}
                   </span>
                 </div>
                 <span className="word-reader-list-arrow">›</span>
@@ -45,17 +46,17 @@ export default function WordReaderScreen() {
     )
   }
 
-  const displayName = selectedList.name ?? (lang === 'ko' ? '이름 없는 단어장' : 'Untitled List')
+  const displayName = selectedList.name ?? t('untitled_list', lang)
 
   return (
     <Card>
       <BackButton
         onClick={() => setSelectedList(null)}
-        label={lang === 'ko' ? '◀ 뒤로' : '◀ Back'}
+        label={t('back', lang)}
       />
-      <h2 className="word-reader-title word-reader-title--sm">{displayName}</h2>
+      <h1 className="word-reader-title word-reader-title--sm">{displayName}</h1>
       <p className="word-reader-count">
-        {selectedList.words.length}{lang === 'ko' ? '개 단어' : ' words'}
+        {selectedList.words.length}{t('list_count_suffix', lang)}
       </p>
       <div className="word-reader-scroll">
         {selectedList.words.map((w, i) => (

@@ -26,7 +26,7 @@ function ProgressRing({ pct, plays, lang }: { pct: number; plays: number; lang: 
       </svg>
       <div className="ring-inner">
         <span className="ring-pct">{pct}%</span>
-        <span className="ring-sub">{lang === 'ko' ? `${plays} / 30회` : `${plays} / 30`}</span>
+        <span className="ring-sub">{plays} / 30{t('ring_plays_suffix', lang)}</span>
       </div>
     </div>
   )
@@ -62,20 +62,20 @@ export default function LeaderboardScreen() {
           </div>
           <div className="landing-badge">
             <span className="badge-val">{progress.plays}</span>
-            <span className="badge-lbl">{lang === 'ko' ? '플레이' : 'PLAYS'}</span>
+            <span className="badge-lbl">PLAYS</span>
           </div>
           <div className="landing-badge">
             <span className="badge-val">{wrongWords.length}</span>
-            <span className="badge-lbl">{lang === 'ko' ? '복습' : 'REVIEW'}</span>
+            <span className="badge-lbl">REVIEW</span>
           </div>
         </div>
         <ProgressRing pct={progressPct} plays={progress.plays} lang={lang} />
       </div>
 
-      <h1 className="font-black text-[1.35rem] mb-4 tracking-tight">{t('leaderboard_title', lang)}</h1>
+      <h2 className="font-black text-[1.35rem] mb-4 tracking-tight">{t('leaderboard_title', lang)}</h2>
 
       {scores.length === 0 ? (
-        <p className="text-[0.86rem] opacity-75">{t('leaderboard_empty', lang)}</p>
+        <p className="text-[0.86rem]" style={{ color: 'var(--ink-muted)' }}>{t('leaderboard_empty', lang)}</p>
       ) : (
         scores.map((s, i) => (
           <div
@@ -88,7 +88,7 @@ export default function LeaderboardScreen() {
             </span>
             <span className="flex-1 min-w-0">
               <div className="font-bold">{s.score}</div>
-              <div className="text-[0.72rem] opacity-65">
+              <div className="text-[0.72rem]" style={{ color: 'var(--ink-muted)' }}>
                 {s.wordListName} · {formatDate(s.date, lang)}
               </div>
             </span>

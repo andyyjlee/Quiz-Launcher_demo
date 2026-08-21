@@ -10,15 +10,25 @@ const WRONG_WORDS_KEY = 'vocabgame_wrongwords_v1'
 export const REVIEW_LIST_ID = 'review-wrong-words'
 
 // Settings
-export function loadSettings(): { lang: 'ko' | 'en'; muted: boolean; theme: 'vintage' | 'clean' } {
-  try {
-    const raw = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? 'null') || { lang: 'ko', muted: false, theme: 'vintage' }
-    if (raw.theme === 'playful') raw.theme = 'vintage'
-    return raw
-  }
-  catch { return { lang: 'ko', muted: false, theme: 'vintage' } }
+type Settings = {
+  lang: 'ko' | 'en'
+  muted: boolean
+  theme: 'vintage' | 'clean'
+  timeLimitEnabled: boolean
+  infiniteLivesEnabled: boolean
 }
-export function saveSettings(s: Partial<{ lang: 'ko' | 'en'; muted: boolean; theme: 'vintage' | 'clean' }>) {
+const DEFAULT_SETTINGS: Settings = {
+  lang: 'ko', muted: false, theme: 'vintage', timeLimitEnabled: true, infiniteLivesEnabled: false,
+}
+export function loadSettings(): Settings {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? 'null') || {}
+    if (raw.theme === 'playful') raw.theme = 'vintage'
+    return { ...DEFAULT_SETTINGS, ...raw }
+  }
+  catch { return DEFAULT_SETTINGS }
+}
+export function saveSettings(s: Partial<Settings>) {
   try {
     const current = loadSettings()
     localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...current, ...s }))

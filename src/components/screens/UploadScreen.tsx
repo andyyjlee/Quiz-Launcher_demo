@@ -61,7 +61,7 @@ export default function UploadScreen() {
     <Card scrollable>
       <BackButton onClick={() => setScreen('list')} label={t('back', lang)} />
       <h1 className="font-black text-[1.35rem] mb-1 tracking-tight">{t('upload_title', lang)}</h1>
-      <p className="text-[0.86rem] opacity-75 leading-snug mb-4">{t('upload_desc', lang)}</p>
+      <p className="text-[0.86rem] leading-snug mb-4" style={{ color: 'var(--ink-muted)' }}>{t('upload_desc', lang)}</p>
 
       <label className="block text-[0.8rem] font-bold mb-1">{t('upload_name_label', lang)}</label>
       <input

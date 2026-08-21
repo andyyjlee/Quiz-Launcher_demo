@@ -12,10 +12,13 @@ import WordReaderScreen from './components/screens/WordReaderScreen'
 import { AppProvider } from './context/AppContext'
 
 function AppInner() {
-  const { screen, theme } = useApp()
+  const { screen, theme, lang } = useApp()
   useEffect(() => {
     document.documentElement.dataset.theme = theme
   }, [theme])
+  useEffect(() => {
+    document.documentElement.lang = lang
+  }, [lang])
   return (
     <>
       <div className="w-full max-w-[440px] relative" id="stage">

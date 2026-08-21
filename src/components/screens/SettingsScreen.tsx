@@ -12,7 +12,7 @@ export default function SettingsScreen() {
       <BackButton onClick={() => setScreen('landing')} label={t('back', lang)} />
       <h1 className="font-black text-[1.35rem] mb-4 tracking-tight">{t('settings_title', lang)}</h1>
 
-      <p className="text-[0.86rem] opacity-75 leading-snug mb-2">{t('settings_lang_label', lang)}</p>
+      <p className="text-[0.86rem] leading-snug mb-2" style={{ color: 'var(--ink-muted)' }}>{t('settings_lang_label', lang)}</p>
       <div className="flex gap-2 mb-5">
         <ModeButton active={lang === 'ko'} onClick={() => setLang('ko')}>
           {t('lang_ko', lang)}
@@ -22,7 +22,7 @@ export default function SettingsScreen() {
         </ModeButton>
       </div>
 
-      <p className="text-[0.86rem] opacity-75 leading-snug mb-2">{t('settings_mute_label', lang)}</p>
+      <p className="text-[0.86rem] leading-snug mb-2" style={{ color: 'var(--ink-muted)' }}>{t('settings_mute_label', lang)}</p>
       <div className="flex gap-2 mb-5">
         <ModeButton active={!muted} onClick={() => setMuted(false)}>
           {t('settings_mute_on', lang)}
@@ -32,7 +32,7 @@ export default function SettingsScreen() {
         </ModeButton>
       </div>
 
-      <p className="text-[0.86rem] opacity-75 leading-snug mb-2">{t('settings_theme_label', lang)}</p>
+      <p className="text-[0.86rem] leading-snug mb-2" style={{ color: 'var(--ink-muted)' }}>{t('settings_theme_label', lang)}</p>
       <div className="flex gap-2">
         <ModeButton active={theme === 'clean'} onClick={() => setTheme('clean')}>
           {t('settings_theme_clean', lang)}

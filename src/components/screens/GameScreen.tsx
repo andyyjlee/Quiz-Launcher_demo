@@ -199,9 +199,9 @@ export default function GameScreen() {
     ? '∞'
     : Array.from({ length: 3 }, (_, i) => i < lives ? '❤️' : '🖤').join('')
   const livesAriaLabel = infiniteLivesEnabled
-    ? (lang === 'ko' ? '무한 목숨 모드' : 'Invincible mode')
-    : (lang === 'ko' ? `목숨 ${lives}개 남음` : `${lives} lives remaining`)
-  const comboWord = lang === 'ko' ? '콤보' : 'Combo'
+    ? t('a11y_invincible_mode', lang)
+    : t('a11y_lives_remaining', lang).replace('{n}', String(lives))
+  const comboWord = t('combo_label', lang)
   const comboText = feverLeft > 0
     ? `${comboWord} ${streak} · 🔥 FEVER x2`
     : `${comboWord} ${streak}`
@@ -291,7 +291,7 @@ export default function GameScreen() {
             aria-valuenow={Math.round(timerPct * 100)}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-label={lang === 'ko' ? '남은 시간' : 'Time remaining'}
+            aria-label={t('a11y_time_remaining', lang)}
             className="h-3 border-[3px] border-ink rounded-[8px] overflow-hidden mb-4"
             style={{ background: 'var(--timer-track-bg)' }}
           >
@@ -353,7 +353,7 @@ export default function GameScreen() {
               style={{ width: `${comboPct}%`, background: 'var(--combo-fill)' }}
             />
           </div>
-          <div className="text-[0.75rem] mt-1 opacity-70">{comboText}</div>
+          <div className="text-[0.75rem] mt-1" style={{ color: 'var(--ink-muted)' }}>{comboText}</div>
         </div>
 
         {/* Example sentence — only reserves space when the word has one,

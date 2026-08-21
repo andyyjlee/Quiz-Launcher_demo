@@ -46,8 +46,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [screenMode, setScreenMode] = useState<ScreenMode>('play')
   const [currentList, setCurrentList] = useState<WordList | null>(null)
   const [selectedMode, setSelectedMode] = useState('all')
-  const [timeLimitEnabled, setTimeLimitEnabled] = useState(true)
-  const [infiniteLivesEnabled, setInfiniteLivesEnabled] = useState(false)
+  const [timeLimitEnabled, setTimeLimitEnabledState] = useState(initial.timeLimitEnabled ?? true)
+  const [infiniteLivesEnabled, setInfiniteLivesEnabledState] = useState(initial.infiniteLivesEnabled ?? false)
   const [muted, setMutedState] = useState<boolean>(initial.muted ?? false)
   const [theme, setThemeState] = useState<'vintage' | 'clean'>(initial.theme ?? 'vintage')
   const [gameResult, setGameResult] = useState<GameResult | null>(null)
@@ -65,6 +65,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
   function setTheme(v: 'vintage' | 'clean') {
     setThemeState(v)
     saveSettings({ theme: v })
+  }
+
+  function setTimeLimitEnabled(v: boolean) {
+    setTimeLimitEnabledState(v)
+    saveSettings({ timeLimitEnabled: v })
+  }
+
+  function setInfiniteLivesEnabled(v: boolean) {
+    setInfiniteLivesEnabledState(v)
+    saveSettings({ infiniteLivesEnabled: v })
   }
 
   return (

@@ -133,7 +133,7 @@ export default function ResultScreen() {
         >
           <div className="font-black text-[0.82rem] mb-1">{t('result_new_achievement', lang)}</div>
           {newAchievements.map((name) => (
-            <div key={name} className="text-[0.8rem] font-semibold opacity-90">{name}</div>
+            <div key={name} className="text-[0.8rem] font-semibold">{name}</div>
           ))}
         </div>
       )}

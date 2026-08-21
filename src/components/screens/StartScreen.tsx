@@ -38,7 +38,7 @@ export default function StartScreen() {
     <Card>
       <BackButton onClick={() => setScreen('list')} label={t('back', lang)} />
       <h1 className="font-black text-[1.35rem] mb-1 tracking-tight">{listName}</h1>
-      <p className="text-[0.86rem] opacity-75 leading-snug mb-4">{t('start_subtitle', lang)}</p>
+      <p className="text-[0.86rem] leading-snug mb-4" style={{ color: 'var(--ink-muted)' }}>{t('start_subtitle', lang)}</p>
 
       {currentList.hasCategories && (
         <div className="flex gap-2 mb-[14px] flex-wrap">
@@ -75,19 +75,20 @@ export default function StartScreen() {
         </ModeButton>
       </div>
       {infiniteLivesEnabled && (
-        <p className="text-[0.75rem] text-danger font-semibold mb-4 opacity-80">
+        <p className="text-[0.75rem] text-danger font-semibold mb-4">
           ⚠ {t('infinite_lives_warning', lang)}
         </p>
       )}
       {!infiniteLivesEnabled && <div className="mb-4" />}
 
-      <div className="mb-4 text-[0.85rem] opacity-85 leading-relaxed">
+      <div className="mb-4 text-[0.85rem] leading-relaxed" style={{ color: 'var(--ink-muted)' }}>
         {progress.plays === 0 ? (
           t('best_stats_none', lang)
-        ) : lang === 'ko' ? (
-          <>최고 점수 <b>{progress.highScore}</b><br />최고 콤보 <b>{progress.bestStreak}</b> · 총 {progress.plays}회 플레이</>
         ) : (
-          <>Best Score <b>{progress.highScore}</b><br />Best Combo <b>{progress.bestStreak}</b> · {progress.plays} plays total</>
+          <>
+            {t('best_score_label', lang)} <b>{progress.highScore}</b><br />
+            {t('best_combo_label', lang)} <b>{progress.bestStreak}</b> · {t('total_plays_line', lang).replace('{n}', String(progress.plays))}
+          </>
         )}
       </div>
 
