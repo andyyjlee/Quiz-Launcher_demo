@@ -412,6 +412,8 @@
 .list-manage-toggle:focus-visible,
 .word-reader-list-btn:focus-visible,
 .word-reader-reshuffle-btn:focus-visible,
+.word-reader-check:focus-visible,
+.word-reader-reset-link:focus-visible,
 .back-btn:focus-visible,
 input:focus-visible {
   outline: 3px solid var(--focus-ring);
@@ -894,11 +896,18 @@ input, textarea { caret-color: var(--focus-ring); }
 }
 .word-reader-row {
   display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--badge-border);
+}
+.word-reader-row-main {
+  display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  padding: 9px 0;
-  border-bottom: 1px solid var(--badge-border);
+  flex: 1;
+  min-width: 0;
 }
 .word-reader-row:last-child {
   border-bottom: none;
@@ -949,6 +958,72 @@ input, textarea { caret-color: var(--focus-ring); }
 .word-reader-meaning--masked {
   letter-spacing: 2px;
   color: var(--ink-muted);
+}
+.word-reader-check {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  background: var(--surface);
+  color: transparent;
+  font-size: 0.7rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+}
+.word-reader-check.known {
+  background: var(--btn-accent-bg);
+  border-color: var(--btn-accent-bd);
+  color: var(--btn-accent-fg);
+}
+.word-reader-row.known .word-reader-word,
+.word-reader-row.known .word-reader-reading,
+.word-reader-row.known .word-reader-meaning {
+  color: var(--ink-muted);
+}
+.word-reader-toolbar-spacer {
+  flex: 1 1 auto;
+}
+.word-reader-progress {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+.word-reader-hide-known {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  color: var(--color-ink);
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+.word-reader-reset-link {
+  display: block;
+  font-family: inherit;
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  text-decoration: underline;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  margin: -6px 0 12px;
+}
+.word-reader-empty-known {
+  text-align: center;
+  padding: 40px 12px;
+  color: var(--color-ink);
+}
+.word-reader-empty-known p {
+  margin: 0 0 14px;
+  font-size: 0.95rem;
+  font-weight: 700;
 }
 
 /* ═══════════════════════════════════════════════════════
