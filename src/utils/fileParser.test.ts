@@ -136,3 +136,41 @@ describe('CSV parsing via parseFile (exercises rowsToWords)', () => {
     expect(words).toEqual([])
   })
 })
+
+import { groupIntoGrid, type PositionedText } from './fileParser'
+
+describe('groupIntoGrid', () => {
+  it('groups items with close y-coordinates into the same row, sorted top to bottom', () => {
+    const items: PositionedText[] = [
+      { str: 'A1', x: 0, y: 100, width: 10 },
+      { str: 'B1', x: 0, y: 50, width: 10 },
+      { str: 'A2', x: 50, y: 100, width: 10 },
+      { str: 'B2', x: 50, y: 51, width: 10 }, // within yTolerance of B1's y=50
+    ]
+    expect(groupIntoGrid(items)).toEqual([
+      ['A1', 'A2'],
+      ['B1', 'B2'],
+    ])
+  })
+
+  it('splits columns at gaps wider than xGap, and joins narrower gaps with a space', () => {
+    const items: PositionedText[] = [
+      { str: '食べる', x: 0, y: 0, width: 30 },   // ends at x=30
+      { str: '먹다', x: 45, y: 0, width: 20 },     // gap of 15 from prev end -> within default xGap(10)? no: 15 > 10, new cell
+    ]
+    // gap (45 - 30 = 15) exceeds default xGap of 10, so these are two cells
+    expect(groupIntoGrid(items)).toEqual([['食べる', '먹다']])
+  })
+
+  it('joins two items in the same cell when the gap is small', () => {
+    const items: PositionedText[] = [
+      { str: '먹다,', x: 0, y: 0, width: 20 },
+      { str: '드시다', x: 25, y: 0, width: 30 }, // gap of 5, within xGap -> same cell, space-joined
+    ]
+    expect(groupIntoGrid(items)).toEqual([['먹다, 드시다']])
+  })
+
+  it('returns an empty array for empty input', () => {
+    expect(groupIntoGrid([])).toEqual([])
+  })
+})

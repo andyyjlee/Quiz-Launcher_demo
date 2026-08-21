@@ -64,6 +64,52 @@ export function detectColumns(rows: string[][]): { wordCol: number; meaningCol: 
   return { wordCol, meaningCol }
 }
 
+export interface PositionedText {
+  str: string
+  x: number
+  y: number
+  width: number
+}
+
+export function groupIntoGrid(
+  items: PositionedText[],
+  yTolerance = 3,
+  xGap = 10,
+): string[][] {
+  if (items.length === 0) return []
+
+  const sorted = [...items].sort((a, b) => b.y - a.y)
+  const rows: PositionedText[][] = []
+  for (const item of sorted) {
+    const lastRow = rows[rows.length - 1]
+    if (lastRow && Math.abs(lastRow[0].y - item.y) <= yTolerance) {
+      lastRow.push(item)
+    } else {
+      rows.push([item])
+    }
+  }
+
+  return rows.map(row => {
+    const sortedRow = [...row].sort((a, b) => a.x - b.x)
+    const cells: string[] = []
+    let cellText = ''
+    let prevEnd = -Infinity
+    for (const item of sortedRow) {
+      const gap = item.x - prevEnd
+      if (cellText && gap > xGap) {
+        cells.push(cellText.trim())
+        cellText = ''
+      } else if (cellText && gap > 1) {
+        cellText += ' '
+      }
+      cellText += item.str
+      prevEnd = item.x + item.width
+    }
+    if (cellText) cells.push(cellText.trim())
+    return cells
+  })
+}
+
 function rowsToWords(rows: string[][]): Word[] {
   const cols = detectColumns(rows)
   if (!cols) return []
