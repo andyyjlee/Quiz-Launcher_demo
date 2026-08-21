@@ -76,6 +76,18 @@ describe('detectColumns', () => {
     expect(detectColumns(rows)).toBeNull()
   })
 
+  it('does not let a mostly-empty stray column outscore a fully-populated one', () => {
+    const rows = [
+      ['단어', '뜻', '메모'],
+      ['食べる', '먹다', ''],
+      ['飲む', '마시다', ''],
+      ['見る', '보다', ''],
+      ['聞く', '듣다', ''],
+      ['話す', '이야기하다', '飲む'], // single stray cell: scores high in ja but populated in only 1/6 rows
+    ]
+    expect(detectColumns(rows)).toEqual({ wordCol: 0, meaningCol: 1 })
+  })
+
   it('returns null when no column is meaningfully Korean', () => {
     const rows = [
       ['word', 'reading'],

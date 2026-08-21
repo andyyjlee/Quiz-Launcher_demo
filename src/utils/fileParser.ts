@@ -46,17 +46,26 @@ export function detectColumns(rows: string[][]): { wordCol: number; meaningCol: 
     kanji: t.n ? t.kanji / t.n : 0,
   }))
 
-  let wordCol = 0
-  for (let c = 1; c < avg.length; c++) {
+  // A column populated in only a handful of rows can still average a high
+  // score if its few cells happen to look Japanese/Korean — require a
+  // minimum amount of coverage before a column is eligible to be chosen,
+  // so a single stray cell can't hijack detection. Lenient for small
+  // inputs (e.g. a 2-row file) by capping the requirement at 3.
+  const minCoverage = Math.min(3, Math.ceil(rows.length * 0.5))
+  const eligible = totals.map(t => t.n >= minCoverage)
+
+  let wordCol = -1
+  for (let c = 0; c < avg.length; c++) {
+    if (!eligible[c]) continue
     const cur = avg[c]
-    const best = avg[wordCol]
-    if (cur.ja > best.ja || (cur.ja === best.ja && cur.kanji > best.kanji)) wordCol = c
+    const best = wordCol === -1 ? null : avg[wordCol]
+    if (!best || cur.ja > best.ja || (cur.ja === best.ja && cur.kanji > best.kanji)) wordCol = c
   }
-  if (avg[wordCol].ja < DETECTION_THRESHOLD) return null
+  if (wordCol === -1 || avg[wordCol].ja < DETECTION_THRESHOLD) return null
 
   let meaningCol = -1
   for (let c = 0; c < avg.length; c++) {
-    if (c === wordCol) continue
+    if (c === wordCol || !eligible[c]) continue
     if (meaningCol === -1 || avg[c].ko > avg[meaningCol].ko) meaningCol = c
   }
   if (meaningCol === -1 || avg[meaningCol].ko < DETECTION_THRESHOLD) return null
