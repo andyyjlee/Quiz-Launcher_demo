@@ -13,6 +13,7 @@ export default function UploadScreen() {
   const [nameVal, setNameVal] = useState('')
   const [status, setStatus] = useState<{ msg: string; ok: boolean } | null>(null)
   const [parsedWords, setParsedWords] = useState<Word[]>([])
+  const [fileName, setFileName] = useState('')
   const fileRef = useRef<HTMLInputElement>(null)
 
   async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
@@ -21,6 +22,7 @@ export default function UploadScreen() {
     e.target.value = ''
     setStatus(null)
     setParsedWords([])
+    setFileName(file.name)
     try {
       const words = await parseFile(file)
       if (words.length < 4) {
@@ -70,20 +72,29 @@ export default function UploadScreen() {
         className="w-full px-[10px] py-[10px] border-[3px] border-ink rounded-[8px] font-sans text-[0.9rem] mb-3 box-border"
       />
 
-      <div className="mb-[10px] text-[0.85rem]">
+      {/* The raw OS file input was the pivotal control of this whole flow
+          at ~20px tall and in a foreign visual language. */}
+      <label className="btn-read cursor-pointer">
+        {fileName || t('upload_choose_file', lang)}
         <input
           ref={fileRef}
           type="file"
           accept=".csv,.xlsx,.xls,.docx"
           onChange={handleFile}
+          className="sr-only"
         />
-      </div>
+      </label>
 
-      {status && (
-        <div className={`text-[0.8rem] font-bold mb-[10px] min-h-[18px] ${status.ok ? 'text-green-700' : 'text-danger'}`}>
-          {status.msg}
-        </div>
-      )}
+      <div role="status" aria-live="polite" className="min-h-[18px] mb-[10px]">
+        {status && (
+          <div
+            className="text-[0.8rem] font-bold"
+            style={{ color: status.ok ? 'var(--color-primary)' : 'var(--color-danger)' }}
+          >
+            {status.msg}
+          </div>
+        )}
+      </div>
 
       {parsedWords.length > 0 && (
         <table className="w-full border-collapse text-[0.78rem] mb-3">
@@ -104,9 +115,19 @@ export default function UploadScreen() {
         </table>
       )}
 
-      <Button disabled={parsedWords.length < 4} onClick={handleSave}>
+      <Button
+        disabled={parsedWords.length < 4}
+        onClick={handleSave}
+        aria-describedby={parsedWords.length < 4 ? 'save-hint' : undefined}
+      >
         {t('upload_save_btn', lang)}
       </Button>
+      {/* The button used to look fully live while doing nothing. */}
+      {parsedWords.length < 4 && (
+        <p id="save-hint" className="text-[0.78rem] mt-2" style={{ color: 'var(--ink-muted)' }}>
+          {t('upload_save_hint', lang)}
+        </p>
+      )}
     </Card>
   )
 }

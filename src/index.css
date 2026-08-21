@@ -8,65 +8,93 @@
    [data-theme="vintage"] = Vintage LCD overrides
 ════════════════════════════════════════════════════════ */
 
+/* ── CLEAN: a deliberate high-contrast mode ──────────────────────
+   Every text pair clears 4.5:1 and every interactive boundary clears
+   3:1. Borders carry figure/ground here, so they are slate — not the
+   near-white hairlines a default blue starter ships with. */
 :root {
   /* Colors */
-  --color-primary:   #2563EB;
-  --color-secondary: #0EA5E9;
+  --color-primary:   #1D4ED8;
+  --color-secondary: #0369A1;
   --color-accent:    #DBEAFE;
-  --color-bg:        #F5F8FD;
+  --color-bg:        #E8EEF7;
   --color-ink:       #1E293B;
-  --color-danger:    #EF4444;
+  --color-danger:    #B91C1C;
+
+  /* Surfaces & boundaries */
+  --surface:        #FFFFFF;
+  --border-strong:  #64748B;  /* 4.76:1 on white — interactive edges */
+  --border-soft:    #94A3B8;  /* dividers only, never an affordance  */
+  --ink-muted:      #64748B;  /* 4.76:1 on white — replaces opacity  */
+  --focus-ring:     #1D4ED8;
 
   /* Shadows */
-  --shadow-lg:      0 4px 16px rgba(37,99,235,.10), 0 1px 4px rgba(0,0,0,.06);
-  --shadow-md:      0 2px 8px rgba(37,99,235,.08), 0 1px 2px rgba(0,0,0,.04);
-  --shadow-btn:     0 2px 10px rgba(37,99,235,.20);
-  --shadow-pressed: 0 1px 2px rgba(37,99,235,.10);
+  --shadow-lg:      0 4px 16px rgba(30,41,59,.14), 0 1px 4px rgba(0,0,0,.08);
+  --shadow-md:      0 2px 8px rgba(30,41,59,.12), 0 1px 2px rgba(0,0,0,.06);
+  --shadow-btn:     0 2px 10px rgba(29,78,216,.24);
+  --shadow-pressed: 0 1px 2px rgba(30,41,59,.14);
 
   /* Progress bars */
-  --timer-track-bg: #DBEAFE;
-  --combo-track-bg: #E2E8F0;
-  --timer-fill:     linear-gradient(90deg, #0EA5E9, #2563EB);
-  --combo-fill:     linear-gradient(90deg, #0EA5E9, #2563EB);
+  --timer-track-bg: #CBD5E1;
+  --combo-track-bg: #CBD5E1;
+  --timer-fill:     linear-gradient(90deg, #0369A1, #1D4ED8);
+  --combo-fill:     linear-gradient(90deg, #0369A1, #1D4ED8);
 
   /* Misc */
-  --footer-text: rgba(100, 116, 139, 0.45);
+  --footer-text: #475569;
 
   /* Landing screen */
-  --landing-title-gradient: linear-gradient(120deg, #1D4ED8 0%, #0284C7 100%);
+  --landing-title-color: #1D4ED8;
   --badge-bg: #EFF6FF;
-  --badge-border: #BFDBFE;
+  --badge-border: #64748B;
   --badge-val-color: #1E40AF;
-  --ring-track: #DBEAFE;
-  --ring-fill: #3B82F6;
-  --preview-bg: #F0F7FF;
-  --preview-accent: #93C5FD;
-  --btn-start-bg: #DBEAFE;
-  --btn-start-border: transparent;
-  --btn-start-color: #1D4ED8;
-  --btn-start-shadow: 0 4px 14px rgba(37,99,235,.14);
+  --ring-track: #CBD5E1;
+  --ring-fill: #1D4ED8;
+  --preview-bg: #EFF6FF;
+  --preview-accent: #64748B;
+  --btn-start-bg: #1D4ED8;
+  --btn-start-border: #1E3A8A;
+  --btn-start-color: #FFFFFF;
+  --btn-start-shadow: 0 4px 14px rgba(29,78,216,.28);
   --btn-secondary-bg: transparent;
-  --btn-secondary-border: #CBD5E1;
-  --btn-secondary-color: #475569;
+  --btn-secondary-border: #64748B;
+  --btn-secondary-color: #334155;
   --btn-secondary-hover-bg: #EFF6FF;
-  --badge-count-bg: #BFDBFE;
-  --badge-count-color: #1D4ED8;
-  --settings-btn-color: #94A3B8;
-  --settings-btn-hover-color: #2563EB;
+  --badge-count-bg: #1D4ED8;
+  --badge-count-color: #FFFFFF;
+  --settings-btn-color: #475569;
+  --settings-btn-hover-color: #1D4ED8;
   --btn-read-bg: #E0F2FE;
-  --btn-read-border: transparent;
-  --btn-read-color: #0369A1;
-  --btn-read-shadow: 0 2px 8px rgba(14,165,233,.12);
+  --btn-read-border: #0369A1;
+  --btn-read-color: #075985;
+  --btn-read-shadow: 0 2px 8px rgba(3,105,161,.18);
+
+  /* Button variants — read by .btn-neo, so no theme override can
+     flatten primary / plain / danger into one colour again. */
+  --btn-primary-bg: #1D4ED8;  --btn-primary-fg: #FFFFFF;  --btn-primary-bd: #1E3A8A;
+  --btn-secondary-fill-bg: #0369A1; --btn-secondary-fill-fg: #FFFFFF; --btn-secondary-fill-bd: #075985;
+  --btn-accent-bg: #DBEAFE;   --btn-accent-fg: #1E293B;   --btn-accent-bd: #64748B;
+  --btn-plain-bg: #FFFFFF;    --btn-plain-fg: #1E293B;    --btn-plain-bd: #64748B;
+  --btn-danger-bg: #B91C1C;   --btn-danger-fg: #FFFFFF;   --btn-danger-bd: #7F1D1D;
 }
 
 [data-theme="vintage"] {
-  /* ── Base Colors ── */
-  --color-primary:   #6A7C4A;   /* Phosphor sage green – main CTA & borders */
-  --color-secondary: #6A7C4A;   /* Dusty sage green – secondary accent     */
-  --color-accent:    #B0A050;   /* Faded amber      – scores & highlights  */
-  --color-bg:        #000000;   /* Black            – LCD panel background */
-  --color-ink:       #2E2C18;   /* Dark olive       – body text            */
-  --color-danger:    #8C4030;   /* Faded rust       – wrong / danger       */
+  /* ── Base Colors ──
+     Sage darkened from #6A7C4A to #4A5732: parchment-on-sage was 2.87:1
+     and it carries the primary CTA label and the furigana reading. */
+  --color-primary:   #4A5732;   /* Deep phosphor sage – CTA & borders      */
+  --color-secondary: #55643A;   /* Dusty sage        – badges (white text) */
+  --color-accent:    #B0A050;   /* Faded amber       – scores & highlights */
+  --color-bg:        #000000;   /* Black             – LCD panel backdrop  */
+  --color-ink:       #2E2C18;   /* Dark olive        – body text           */
+  --color-danger:    #8C4030;   /* Faded rust        – wrong / danger      */
+
+  /* ── Surfaces & boundaries ── */
+  --surface:        #D4CF9C;    /* Parchment panel                        */
+  --border-strong:  #2E2C18;
+  --border-soft:    #A39B6A;
+  --ink-muted:      #5A5636;    /* 4.68:1 on parchment — replaces opacity  */
+  --focus-ring:     #7B4038;    /* Brick — 5.01:1 on parchment            */
 
   /* ── Pixel Drop Shadows ── */
   --shadow-lg:      6px 6px 0 #2E2C18;
@@ -81,20 +109,20 @@
   --combo-fill:     linear-gradient(90deg, #5C9040, #C8A030);
 
   /* ── Misc ── */
-  --footer-text: rgba(174, 168, 112, 0.60);
+  --footer-text: #AEA870;
 
   /* ── Landing Screen ── */
-  --landing-title-gradient: linear-gradient(120deg, #4A6B30 0%, #B0A050 100%);
+  --landing-title-color: #4A5732;
   --badge-bg:          #D4CF9C;
   --badge-border:      #2E2C18;
   --badge-val-color:   #2E2C18;
   --ring-track:        #181C08;
   --ring-fill:         #5C9040;
   --preview-bg:        #D4CF9C;
-  --preview-accent:    #6A7C4A;
+  --preview-accent:    #4A5732;
 
   /* ── Buttons ── */
-  --btn-start-bg:           #6A7C4A;
+  --btn-start-bg:           #4A5732;
   --btn-start-border:       #2E2C18;
   --btn-start-color:        #D4CF9C;
   --btn-start-shadow:       4px 4px 0 #2E2C18;
@@ -105,11 +133,18 @@
   --badge-count-bg:         #B0A050;
   --badge-count-color:      #2E2C18;
   --settings-btn-color:     #2E2C18;
-  --settings-btn-hover-color: #6A7C4A;
+  --settings-btn-hover-color: #7B4038;
   --btn-read-bg:            #B0A050;
   --btn-read-border:        #2E2C18;
   --btn-read-color:         #2E2C18;
   --btn-read-shadow:        4px 4px 0 #2E2C18;
+
+  /* ── Button variants ── */
+  --btn-primary-bg: #4A5732;  --btn-primary-fg: #D4CF9C;  --btn-primary-bd: #2E2C18;
+  --btn-secondary-fill-bg: #3E4A2A; --btn-secondary-fill-fg: #D4CF9C; --btn-secondary-fill-bd: #2E2C18;
+  --btn-accent-bg: #B0A050;   --btn-accent-fg: #2E2C18;   --btn-accent-bd: #2E2C18;
+  --btn-plain-bg: #C8C390;    --btn-plain-fg: #2E2C18;    --btn-plain-bd: #2E2C18;
+  --btn-danger-bg: #8C4030;   --btn-danger-fg: #D4CF9C;   --btn-danger-bd: #2E2C18;
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -122,11 +157,11 @@
   body {
     margin: 0;
     padding: 0;
-    /* Clean Blue default body background */
+    /* Clean high-contrast default body ground */
     background:
-      radial-gradient(ellipse at top right,  rgba(37,99,235,.07) 0%, transparent 60%),
-      radial-gradient(ellipse at bottom left, rgba(14,165,233,.07) 0%, transparent 60%),
-      #F5F8FD;
+      radial-gradient(ellipse at top right,  rgba(29,78,216,.09) 0%, transparent 60%),
+      radial-gradient(ellipse at bottom left, rgba(3,105,161,.09) 0%, transparent 60%),
+      #E8EEF7;
     font-family: 'Space Grotesk', 'Noto Sans KR', sans-serif;
     color: var(--color-ink);
     overflow-x: hidden;
@@ -153,44 +188,67 @@
 
 @layer components {
   .card {
-    @apply bg-white border-[3px] border-ink rounded-[14px] p-[22px_24px] relative;
+    @apply rounded-[14px] p-[22px_24px] relative border-[3px];
+    background: var(--surface);
+    border-color: var(--border-strong);
     box-shadow: var(--shadow-lg);
   }
 
+  /* Variants are token-driven, so a theme override cannot flatten
+     primary / plain / danger into one colour. */
   .btn-neo {
-    @apply font-sans font-bold border-[3px] border-ink rounded-[10px] bg-primary text-white
+    @apply font-sans font-bold border-[3px] rounded-[10px]
            px-5 py-[14px] text-base cursor-pointer w-full;
+    background: var(--btn-bg, var(--btn-primary-bg));
+    color: var(--btn-fg, var(--btn-primary-fg));
+    border-color: var(--btn-bd, var(--btn-primary-bd));
     box-shadow: var(--shadow-btn);
     transition: transform 0.08s ease, box-shadow 0.08s ease;
   }
-  .btn-neo:active {
+  .btn-neo:active:not(:disabled) {
     transform: translate(3px, 3px);
     box-shadow: var(--shadow-pressed);
   }
+  .btn-neo:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  .btn-neo--primary { --btn-bg: var(--btn-primary-bg); --btn-fg: var(--btn-primary-fg); --btn-bd: var(--btn-primary-bd); }
+  .btn-neo--secondary { --btn-bg: var(--btn-secondary-fill-bg); --btn-fg: var(--btn-secondary-fill-fg); --btn-bd: var(--btn-secondary-fill-bd); }
+  .btn-neo--accent  { --btn-bg: var(--btn-accent-bg);  --btn-fg: var(--btn-accent-fg);  --btn-bd: var(--btn-accent-bd); }
+  .btn-neo--plain   { --btn-bg: var(--btn-plain-bg);   --btn-fg: var(--btn-plain-fg);   --btn-bd: var(--btn-plain-bd); }
+  .btn-neo--danger  { --btn-bg: var(--btn-danger-bg);  --btn-fg: var(--btn-danger-fg);  --btn-bd: var(--btn-danger-bd); }
 
   .btn-mode {
-    @apply flex-1 font-sans font-bold text-[0.78rem] border-[3px] border-ink rounded-[8px]
-           bg-white py-2 px-1 cursor-pointer;
+    @apply flex-1 font-sans font-bold text-[0.78rem] border-[3px] rounded-[8px]
+           py-2 px-1 cursor-pointer;
+    background: var(--btn-plain-bg);
+    color: var(--btn-plain-fg);
+    border-color: var(--border-strong);
     box-shadow: var(--shadow-md);
     transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
   }
-  .btn-mode:active {
-    transform: translate(2px, 2px);
-    box-shadow: var(--shadow-pressed);
+  .btn-mode:active { transform: translate(2px, 2px); box-shadow: var(--shadow-pressed); }
+  .btn-mode.active {
+    background: var(--btn-accent-bg);
+    color: var(--btn-accent-fg);
+    border-color: var(--btn-accent-bd);
   }
-  .btn-mode.active { @apply bg-accent; }
 
   .opt-btn {
-    @apply border-[3px] border-ink rounded-[10px] bg-white py-3 px-2 font-bold
+    @apply border-[3px] rounded-[10px] py-3 px-2 font-bold
            cursor-pointer relative text-center font-sans text-[0.9rem];
+    background: var(--surface);
+    color: var(--color-ink);
+    border-color: var(--border-strong);
     box-shadow: var(--shadow-md);
     transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
   }
   .opt-btn:active { transform: translate(2px,2px); box-shadow: var(--shadow-pressed); }
-  .opt-btn.correct { @apply bg-accent; }
-  .opt-btn.wrong   { @apply bg-danger text-white; }
-  /* hint: visual only, pointer-events NOT blocked (bug fixed) */
-  .opt-btn.hint    { @apply opacity-40; }
+  /* hint: visual only, pointer-events NOT blocked */
+  .opt-btn.hint { color: var(--ink-muted); }
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -210,71 +268,42 @@
   font-family: 'Space Grotesk', 'Noto Sans KR', sans-serif;
 }
 
-/* All Tailwind border-ink utilities → lighter in Clean Blue */
-[data-theme="clean"] .border-ink {
-  border-color: #E2E8F0;
-}
+/* Tailwind border-ink utilities follow the theme's boundary token */
+.border-ink { border-color: var(--border-strong); }
 
-/* Card */
-[data-theme="clean"] .card {
-  border-color: #E2E8F0;
-}
-
-/* Primary action button */
-[data-theme="clean"] .btn-neo {
-  background: #DBEAFE;
-  border-color: #93C5FD;
-  color: #1D4ED8;
-}
-[data-theme="clean"] .btn-neo:active {
-  transform: translateY(1px);
-}
-
-/* Mode / toggle buttons */
-[data-theme="clean"] .btn-mode {
-  border-color: #E2E8F0;
-}
-[data-theme="clean"] .btn-mode:active {
-  transform: translateY(1px);
-}
-[data-theme="clean"] .btn-mode.active {
-  background: #DBEAFE;
-  border-color: #93C5FD;
-  color: #2563EB;
-}
-
-/* Option answer buttons */
-[data-theme="clean"] .opt-btn {
-  border-color: #E2E8F0;
-}
-[data-theme="clean"] .opt-btn:hover:not(:disabled):not(.correct):not(.wrong) {
-  background: #DBEAFE;
-  border-color: #38BDF8;
-}
+[data-theme="clean"] .btn-neo:active:not(:disabled),
+[data-theme="clean"] .btn-mode:active,
 [data-theme="clean"] .opt-btn:active {
   transform: translateY(1px);
 }
-/* Correct = pastel green in Clean Blue */
-[data-theme="clean"] .opt-btn.correct {
-  background: #DCFCE7;
-  border-color: #86EFAC;
-  color: #15803D;
+
+/* Option answer buttons — hover */
+[data-theme="clean"] .opt-btn:hover:not(:disabled):not(.correct):not(.wrong) {
+  background: #DBEAFE;
+  border-color: #1D4ED8;
 }
-/* Wrong = pastel red in Clean Blue */
-[data-theme="clean"] .opt-btn.wrong {
-  background: #FEE2E2;
-  border-color: #FCA5A5;
-  color: #DC2626;
+[data-theme="vintage"] .opt-btn:hover:not(:disabled):not(.correct):not(.wrong):not(.hint) {
+  background: #BEB87A;
 }
 
-/* Correct = dusty sage in Vintage LCD */
+/* Answer feedback. Colour is the ambient signal; the ✓ / ✕ mark
+   rendered inside the button is what actually carries the meaning. */
+[data-theme="clean"] .opt-btn.correct {
+  background: #DCFCE7;
+  border-color: #15803D;
+  color: #14532D;
+}
+[data-theme="clean"] .opt-btn.wrong {
+  background: #FEE2E2;
+  border-color: #B91C1C;
+  color: #7F1D1D;
+}
 [data-theme="vintage"] .opt-btn.correct {
-  background: #7A9858;
+  background: #8AA868;
   border-color: #2E2C18;
   color: #2E2C18;
   box-shadow: 3px 3px 0 #2E2C18;
 }
-/* Wrong = faded rust in Vintage LCD */
 [data-theme="vintage"] .opt-btn.wrong {
   background: #8C4030;
   border-color: #2E2C18;
@@ -282,7 +311,18 @@
   box-shadow: 3px 3px 0 #2E2C18;
 }
 
-/* Display / title font for Clean Blue */
+.opt-mark {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  width: 15px;
+  height: 15px;
+  pointer-events: none;
+}
+
+.font-black { font-weight: 900; }
+
+/* Display / title font for Clean */
 [data-theme="clean"] .font-black {
   font-family: 'Inter', sans-serif;
   font-weight: 800;
@@ -292,54 +332,101 @@
 }
 
 /* ═══════════════════════════════════════════════════════
-   VINTAGE LCD COMPONENT OVERRIDES
+   MODALS — one panel definition both dialogs share, so neither
+   theme can leave a confirmation unreadable.
 ════════════════════════════════════════════════════════ */
 
-/* Card — parchment panel with dark olive border */
-[data-theme="vintage"] .card {
-  background: #D4CF9C;
-  border-color: #2E2C18;
+.modal-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.62);
+  border-radius: 20px;
+}
+.modal-overlay--fixed {
+  position: fixed;
+  z-index: 50;
+  border-radius: 0;
 }
 
-/* Primary action button — phosphor sage green */
-[data-theme="vintage"] .btn-neo {
-  background: #6A7C4A;
-  border-color: #2E2C18;
-  color: #D4CF9C;
+.modal-panel {
+  width: min(300px, 90vw);
+  padding: 22px 24px 20px;
+  border-radius: 16px;
+  border: 3px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--color-ink);
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+}
+.modal-title {
+  font-weight: 900;
+  font-size: 1.02rem;
+  line-height: 1.3;
+  margin-bottom: 6px;
+}
+.modal-body {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+  margin-bottom: 18px;
+}
+.modal-target {
+  display: block;
+  font-weight: 800;
+  color: var(--color-ink);
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+.modal-actions {
+  display: flex;
+  gap: 10px;
+}
+.modal-actions .btn-neo {
+  flex: 1;
+  padding: 11px 8px;
+  font-size: 0.85rem;
 }
 
-/* Mode / toggle buttons — olive base, dark olive border */
-[data-theme="vintage"] .btn-mode {
-  background: #C8C390;
-  border-color: #2E2C18;
-  color: #2E2C18;
+/* ═══════════════════════════════════════════════════════
+   FOCUS — every custom control had none before this block.
+════════════════════════════════════════════════════════ */
+
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
-[data-theme="vintage"] .btn-mode.active {
-  background: #B0A050;
-  border-color: #2E2C18;
-  color: #2E2C18;
+.btn-neo:focus-visible,
+.btn-mode:focus-visible,
+.opt-btn:focus-visible,
+.btn-start:focus-visible,
+.btn-read:focus-visible,
+.btn-secondary-outline:focus-visible,
+.landing-settings-btn:focus-visible,
+.game-quit-btn:focus-visible,
+.list-manage-toggle:focus-visible,
+.word-reader-list-btn:focus-visible,
+.back-btn:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
 }
 
-/* Option answer buttons — parchment base, dark olive border */
-[data-theme="vintage"] .opt-btn {
-  background: #D4CF9C;
-  border-color: #2E2C18;
-  color: #2E2C18;
-}
-[data-theme="vintage"] .opt-btn:hover:not(:disabled):not(.correct):not(.wrong):not(.hint) {
-  background: #BEB87A;
-  border-color: #2E2C18;
-  color: #2E2C18;
-}
-
-/* Quit-confirm modal — parchment background so text is readable */
-[data-theme="vintage"] .bg-black\/60 .bg-bg {
-  background: #D4CF9C;
-  color: #2E2C18;
-}
-/* Quit-confirm modal cancel button */
-[data-theme="vintage"] .bg-bg .bg-white {
-  background: #C8C390;
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -355,7 +442,27 @@
 .card-scroll {
   max-height: min(90vh, calc(100dvh - 100px));
   overflow-y: auto;
+  /* Scroll affordance: the fade only paints while content is clipped. */
+  background-image: linear-gradient(to top, var(--surface), transparent 42px);
+  background-attachment: local;
 }
+
+/* Browser surfaces the design still owns. */
+::selection {
+  background: var(--focus-ring);
+  color: var(--surface);
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+*::-webkit-scrollbar { width: 9px; height: 9px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+input, textarea { caret-color: var(--focus-ring); }
 
 /* ═══════════════════════════════════════════════════════
    LANDING SCREEN
@@ -377,30 +484,37 @@
   color: var(--settings-btn-color);
   transition: color 0.15s ease, transform 0.25s ease;
 }
+/* Keeps the 34px visual box but expands the touch target to 44px. */
+.landing-settings-btn::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
 .landing-settings-btn:hover {
   color: var(--settings-btn-hover-color);
   transform: rotate(45deg);
 }
 
+/* Weight and size carry the emphasis here. The gradient this used to
+   run needed a brightness patch to stay legible on parchment, and a
+   4-shade LCD panel cannot render a gradient anyway. */
 .landing-title {
-  font-size: 1.55rem;
+  font-size: 1.62rem;
   font-weight: 900;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
   margin: 0 0 3px;
   padding-right: 44px;
-  line-height: 1.2;
-  background: var(--landing-title-gradient);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-[data-theme="vintage"] .landing-title {
-  filter: brightness(0.68) saturate(1.35);
+  line-height: 1.15;
+  color: var(--landing-title-color);
 }
 
 .landing-sub {
   font-size: 0.82rem;
-  opacity: 0.6;
+  color: var(--ink-muted);
   margin: 0 0 16px;
   line-height: 1.4;
 }
@@ -433,10 +547,10 @@
   color: var(--badge-val-color);
 }
 .badge-lbl {
-  font-size: 0.58rem;
+  font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.05em;
-  opacity: 0.55;
+  color: var(--ink-muted);
   margin-top: 3px;
 }
 
@@ -457,23 +571,23 @@
   justify-content: center;
   gap: 1px;
 }
-.ring-pct { font-size: 0.88rem; font-weight: 800; line-height: 1; }
-.ring-sub { font-size: 0.53rem; opacity: 0.5; line-height: 1; }
+.ring-pct { font-size: 0.9rem; font-weight: 800; line-height: 1; }
+.ring-sub { font-size: 0.6rem; color: var(--ink-muted); line-height: 1; }
 
 .landing-word-preview {
   border-radius: 10px;
   padding: 10px 13px;
   margin-bottom: 14px;
   background: var(--preview-bg);
-  border-left: 3px solid var(--preview-accent);
+  border: 2px solid var(--preview-accent);
 }
 .word-preview-tag {
   display: block;
-  font-size: 0.6rem;
+  font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  opacity: 0.45;
+  color: var(--ink-muted);
   margin-bottom: 5px;
 }
 .word-preview-body {
@@ -483,8 +597,8 @@
   flex-wrap: wrap;
 }
 .word-preview-word    { font-size: 1.1rem; font-weight: 700; }
-.word-preview-reading { font-size: 0.75rem; opacity: 0.5; }
-.word-preview-meaning { font-size: 0.82rem; opacity: 0.7; }
+.word-preview-reading { font-size: 0.75rem; color: var(--ink-muted); }
+.word-preview-meaning { font-size: 0.82rem; color: var(--color-ink); }
 
 .btn-start {
   width: 100%;
@@ -609,6 +723,12 @@
   cursor: not-allowed;
   box-shadow: none;
 }
+.landing-hint {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--ink-muted);
+  margin: 10px 0 0;
+}
 .landing-badge-count {
   font-size: 0.62rem;
   font-weight: 800;
@@ -623,6 +743,8 @@
    GAME SCREEN
 ════════════════════════════════════════════════════════ */
 
+/* Was opacity .45 until :hover — and hover does not exist on touch,
+   so the entire mobile audience only ever saw the faded state. */
 .game-quit-btn {
   display: inline-flex;
   align-items: center;
@@ -632,17 +754,42 @@
   min-height: 44px;
   padding: 6px 10px;
   font-family: inherit;
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 700;
   border-radius: 7px;
   border: 2px solid currentColor;
   background: transparent;
   cursor: pointer;
-  color: var(--color-ink);
-  opacity: 0.45;
-  transition: opacity 0.15s;
+  color: var(--ink-muted);
+  transition: color 0.15s;
 }
-.game-quit-btn:hover { opacity: 1; }
+.game-quit-btn:hover { color: var(--color-ink); }
+
+/* Back button — was a raw white pill in a palette with no white. */
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  margin-bottom: 12px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border-radius: 8px;
+  border: 3px solid var(--btn-plain-bd);
+  background: var(--btn-plain-bg);
+  color: var(--btn-plain-fg);
+  cursor: pointer;
+  box-shadow: var(--shadow-md);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.back-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: var(--shadow-pressed);
+}
+[data-theme="clean"] .back-btn:active {
+  transform: translateY(1px);
+}
 
 /* ═══════════════════════════════════════════════════════
    LIST SCREEN
@@ -653,7 +800,7 @@
   font-size: 0.78rem;
   font-weight: 700;
   padding: 6px 14px;
-  min-height: 36px;
+  min-height: 44px;
   border-radius: 8px;
   border: 2px solid var(--btn-secondary-border);
   background: transparent;
@@ -685,7 +832,7 @@
 }
 .word-reader-count {
   font-size: 0.75rem;
-  opacity: 0.5;
+  color: var(--ink-muted);
   margin: 0 0 12px;
 }
 
@@ -730,11 +877,11 @@
 }
 .word-reader-list-count {
   font-size: 0.72rem;
-  opacity: 0.5;
+  color: var(--ink-muted);
 }
 .word-reader-list-arrow {
   font-size: 1.4rem;
-  opacity: 0.4;
+  color: var(--ink-muted);
   line-height: 1;
 }
 
@@ -767,12 +914,12 @@
   color: var(--color-ink);
 }
 .word-reader-reading {
-  font-size: 0.72rem;
-  opacity: 0.45;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
 }
 .word-reader-meaning {
   font-size: 0.82rem;
-  opacity: 0.75;
+  color: var(--color-ink);
   text-align: right;
   line-height: 1.35;
 }

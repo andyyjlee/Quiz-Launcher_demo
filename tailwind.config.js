@@ -12,7 +12,9 @@ export default {
         danger:    'var(--color-danger)',
       },
       fontFamily: {
-        black: ['"Archivo Black"', 'sans-serif'],
+        // Archivo Black carries no Korean glyphs, so every Korean heading
+        // silently fell through to Noto Sans KR while the file downloaded.
+        black: ['"Space Grotesk"', '"Noto Sans KR"', 'sans-serif'],
         sans: ['"Space Grotesk"', '"Noto Sans KR"', 'sans-serif'],
       },
       boxShadow: {

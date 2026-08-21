@@ -6,6 +6,7 @@ import { useParticles } from '../../hooks/useParticles'
 import { useGameLogic } from '../../hooks/useGameLogic'
 import { saveProgress, saveScoreEntry, getProgress, addWrongWords, removeCorrectWords, REVIEW_LIST_ID } from '../../utils/storage'
 import Card from '../ui/Card'
+import Button from '../ui/Button'
 
 export default function GameScreen() {
   const {
@@ -15,6 +16,7 @@ export default function GameScreen() {
 
   const stageRef  = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const quitCancelRef = useRef<HTMLButtonElement>(null)
   const [shakeClass, setShakeClass] = useState('')
   const [feverVisible, setFeverVisible] = useState(false)
   const [confirmExit, setConfirmExit] = useState(false)
@@ -117,7 +119,7 @@ export default function GameScreen() {
 
   const {
     score, lives, streak, feverLeft, currentWord, options, timerPct, showExample, answered, questionKey,
-    startGame, answerByIndex, optionBtnsRef,
+    lastAnswerCorrect, startGame, answerByIndex, finishRun, optionBtnsRef,
   } = useGameLogic({
     wordList: currentList!,
     selectedMode,
@@ -151,6 +153,24 @@ export default function GameScreen() {
     )
   }
 
+  // Answer marks — colour alone never carries correctness.
+  function IconCheck() {
+    return (
+      <svg className="opt-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <polyline points="20 6 9 17 4 12" />
+      </svg>
+    )
+  }
+  function IconCross() {
+    return (
+      <svg className="opt-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           strokeWidth="3.5" strokeLinecap="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+      </svg>
+    )
+  }
+
   // keyboard shortcuts 1-4
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -161,6 +181,17 @@ export default function GameScreen() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [answered, options, answerByIndex])
+
+  // Quit dialog: Escape closes it, focus starts on the safe action.
+  useEffect(() => {
+    if (!confirmExit) return
+    quitCancelRef.current?.focus()
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') setConfirmExit(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [confirmExit])
 
   if (!currentList) return null
 
@@ -176,34 +207,36 @@ export default function GameScreen() {
     : `${comboWord} ${streak}`
   const comboPct = Math.min(100, (streak % 5) * 20)
 
+  const correctMeaning = options.find(o => o.state === 'correct')?.text ?? ''
+  const announcement = [
+    lastAnswerCorrect ? t('a11y_correct', lang) : t('a11y_wrong', lang),
+    lastAnswerCorrect ? '' : `${t('a11y_answer_was', lang)} ${correctMeaning}`,
+    livesAriaLabel,
+    `${t('score_label', lang)} ${score}`,
+  ].filter(Boolean).join('. ')
+
   return (
     <div ref={stageRef} className={`w-full max-w-[440px] relative ${shakeClass}`}>
       <canvas ref={canvasRef} id="particleCanvas" />
 
       {/* 나가기 확인 모달 */}
       {confirmExit && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/60 rounded-[20px]">
-          <div
-            className="bg-bg border-[3px] border-ink rounded-[16px] px-6 py-5 text-center w-[260px]"
-            style={{ boxShadow: 'var(--shadow-lg)' }}
-          >
-            <div className="font-black text-[1rem] mb-1">{t('quit_confirm', lang)}</div>
-            <div className="text-[0.8rem] opacity-60 mb-5">{t('quit_confirm_sub', lang)}</div>
-            <div className="flex gap-3 justify-center">
-              <button
-                onClick={() => setConfirmExit(false)}
-                className="bg-white text-ink border-[3px] border-ink rounded-[8px] font-black text-[0.85rem] px-4 py-2 cursor-pointer"
-                style={{ boxShadow: 'var(--shadow-md)', flex: 1 }}
-              >
+        <div
+          className="modal-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="quit-modal-title"
+        >
+          <div className="modal-panel">
+            <div id="quit-modal-title" className="modal-title">{t('quit_confirm', lang)}</div>
+            <div className="modal-body">{t('quit_confirm_sub', lang)}</div>
+            <div className="modal-actions">
+              <Button ref={quitCancelRef} variant="plain" onClick={() => setConfirmExit(false)}>
                 {t('quit_no', lang)}
-              </button>
-              <button
-                onClick={() => setScreen('landing')}
-                className="bg-danger text-white border-[3px] border-ink rounded-[8px] font-black text-[0.85rem] px-4 py-2 cursor-pointer"
-                style={{ boxShadow: 'var(--shadow-md)', flex: 1 }}
-              >
+              </Button>
+              <Button variant="danger" onClick={() => setScreen('landing')}>
                 {t('quit_yes', lang)}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -222,21 +255,26 @@ export default function GameScreen() {
           🔥 FEVER TIME x2
         </div>
 
-        {/* HUD: Quit · Lives · Score */}
+        {/* Screen-reader running commentary: correctness, lives, score. */}
+        <div className="sr-only" role="status" aria-live="assertive" aria-atomic="true">
+          {answered && lastAnswerCorrect !== null ? announcement : ''}
+        </div>
+
+        {/* HUD: Quit / Finish · Lives · Score */}
         <div className="flex items-center mb-3 gap-2">
           <div style={{ flex: 1 }}>
             <button
               className="game-quit-btn"
-              onClick={() => setConfirmExit(true)}
-              aria-label={t('quit_btn', lang)}
+              onClick={() => infiniteLivesEnabled ? finishRun() : setConfirmExit(true)}
             >
-              <IconX />
-              <span>{t('quit_btn', lang)}</span>
+              {!infiniteLivesEnabled && <IconX />}
+              <span>{infiniteLivesEnabled ? t('finish_btn', lang) : t('quit_btn', lang)}</span>
             </button>
           </div>
           <div
             className="text-base tracking-widest text-center"
             style={{ flex: 1 }}
+            role="img"
             aria-label={livesAriaLabel}
           >
             {hearts}
@@ -284,14 +322,24 @@ export default function GameScreen() {
         {/* Options */}
         <div className="grid grid-cols-2 gap-[10px]">
           {options.map((opt, i) => (
+            /* aria-disabled, not disabled: a disabled element drops focus to
+               <body>, forcing a keyboard user to re-traverse every question. */
             <button
               key={`${questionKey}-${i}`}
               ref={el => { optionBtnsRef.current[i] = el }}
-              onClick={() => answerByIndex(i)}
+              onClick={() => { if (!answered) answerByIndex(i) }}
               className={`opt-btn ${opt.state}`}
-              disabled={answered}
+              aria-disabled={answered}
             >
-              <span className="absolute top-[3px] left-[6px] text-[0.65rem] opacity-50">{i + 1}</span>
+              <span
+                className="absolute top-[3px] left-[6px] text-[0.68rem] font-bold"
+                style={{ color: 'var(--ink-muted)' }}
+                aria-hidden="true"
+              >
+                {i + 1}
+              </span>
+              {opt.state === 'correct' && <IconCheck />}
+              {opt.state === 'wrong' && <IconCross />}
               {opt.text}
             </button>
           ))}
@@ -308,14 +356,21 @@ export default function GameScreen() {
           <div className="text-[0.75rem] mt-1 opacity-70">{comboText}</div>
         </div>
 
-        {/* Example sentence */}
-        <div
-          className="mt-3 text-[0.78rem] leading-relaxed border-t-2 border-dashed border-black/[0.13] pt-2"
-          style={{ opacity: showExample ? 0.85 : 0, transition: 'opacity .25s ease' }}
-        >
-          <div className="font-bold">{currentWord?.ex}</div>
-          <div className="opacity-75">{currentWord?.exKo}</div>
-        </div>
+        {/* Example sentence — only reserves space when the word has one,
+            so uploaded lists without examples don't play with an empty rule. */}
+        {currentWord?.ex && (
+          <div
+            className="mt-3 text-[0.78rem] leading-relaxed border-t-2 border-dashed pt-2"
+            style={{
+              borderColor: 'var(--border-soft)',
+              opacity: showExample ? 1 : 0,
+              transition: 'opacity .25s ease',
+            }}
+          >
+            <div className="font-bold">{currentWord.ex}</div>
+            <div style={{ color: 'var(--ink-muted)' }}>{currentWord.exKo}</div>
+          </div>
+        )}
       </Card>
     </div>
   )

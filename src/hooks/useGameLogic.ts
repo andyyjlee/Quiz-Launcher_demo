@@ -75,6 +75,7 @@ export function useGameLogic({
   const [showExample, setShowExample] = useState(false)
   const [answered,    setAnswered]    = useState(false)
   const [questionKey, setQuestionKey] = useState(0)
+  const [lastAnswerCorrect, setLastAnswerCorrect] = useState<boolean | null>(null)
 
   // ── nextQuestion stored in a ref so handleAnswer always calls the latest ─
   const nextQuestionRef = useRef<() => void>(() => {})
@@ -114,6 +115,7 @@ export function useGameLogic({
     if (answeredRef.current) return
     answeredRef.current = true
     setAnswered(true)
+    setLastAnswerCorrect(isCorrect)
     if (timerRafRef.current) cancelAnimationFrame(timerRafRef.current)
 
     const correctText = getMeaning(item, langRef.current)
@@ -179,6 +181,20 @@ export function useGameLogic({
         }, 700)
         return
       }
+      // An invincible run ends after one full pass through the list, so
+      // the gentler mode still produces a result, a score and a record
+      // instead of looping forever and discarding everything on Quit.
+      if (infiniteLivesRef.current && qIndexRef.current >= orderRef.current.length) {
+        cbRef.current.onGameOver({
+          score: scoreRef.current,
+          bestStreakRun: bestStreakRef.current,
+          wrongLog: wrongLogRef.current,
+          correctLog: correctLogRef.current,
+          timeLimitEnabled: timeLimitRef.current,
+          infiniteLivesEnabled: true,
+        })
+        return
+      }
       nextQuestionRef.current()
     }, 1300)
   }
@@ -189,6 +205,7 @@ export function useGameLogic({
     setShowExample(false)
     answeredRef.current = false
     setAnswered(false)
+    setLastAnswerCorrect(null)
     setQuestionKey(prev => prev + 1)
 
     if (qIndexRef.current >= orderRef.current.length) refillOrder()
@@ -247,6 +264,21 @@ export function useGameLogic({
     nextQuestion()
   }
 
+  // Ends the current run and reports it, instead of discarding it the way
+  // a plain Quit does. Used by invincible mode's "finish" action.
+  function finishRun() {
+    if (timerRafRef.current) cancelAnimationFrame(timerRafRef.current)
+    answeredRef.current = true
+    cbRef.current.onGameOver({
+      score: scoreRef.current,
+      bestStreakRun: bestStreakRef.current,
+      wrongLog: wrongLogRef.current,
+      correctLog: correctLogRef.current,
+      timeLimitEnabled: timeLimitRef.current,
+      infiniteLivesEnabled: infiniteLivesRef.current,
+    })
+  }
+
   function answerByIndex(idx: number) {
     if (answeredRef.current) return
     const opt = options[idx]
@@ -263,6 +295,7 @@ export function useGameLogic({
 
   return {
     score, lives, streak, feverLeft, currentWord, options, timerPct, showExample, answered, questionKey,
-    startGame, answerByIndex, optionBtnsRef,
+    lastAnswerCorrect, totalQuestions: orderRef.current.length,
+    startGame, answerByIndex, finishRun, optionBtnsRef,
   }
 }

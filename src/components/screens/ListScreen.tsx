@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useApp } from '../../context/AppContext'
 import { t } from '../../i18n'
 import {
@@ -21,80 +21,83 @@ function formatDate(iso: string | null, lang: string) {
 
 export default function ListScreen() {
   const { lang, setScreen, setCurrentList } = useApp()
+  // Bumped after a delete so the list re-reads storage without the
+  // screen ping-pong that used to flash the Landing screen.
+  const [version, setVersion] = useState(0)
   const lists = loadAllWordLists()
   const hasCustom = lists.some(l => !l.builtin)
 
   const [isManaging, setIsManaging] = useState(false)
-  const [deleteTarget, setDeleteTarget] = useState<string | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<WordList | null>(null)
+  const [deletedName, setDeletedName] = useState<string | null>(null)
+  const cancelRef = useRef<HTMLButtonElement>(null)
 
   function listDisplayName(list: WordList) {
     return list.builtin ? t('builtin_list_name', lang) : (list.name ?? '')
   }
+
+  // Escape closes the dialog, and focus starts on the non-destructive action.
+  useEffect(() => {
+    if (!deleteTarget) return
+    cancelRef.current?.focus()
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') setDeleteTarget(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [deleteTarget])
 
   function handlePlay(list: WordList) {
     setCurrentList(list)
     setScreen('start')
   }
 
-  function confirmDelete(id: string) {
-    setDeleteTarget(id)
-  }
-
-  function doDelete(id: string) {
-    const remaining = loadCustomWordLists().filter(l => l.id !== id)
+  function doDelete(list: WordList) {
+    const remaining = loadCustomWordLists().filter(l => l.id !== list.id)
     saveCustomWordLists(remaining)
-    deleteProgress(id)
-    removeScoresForList(id)
+    deleteProgress(list.id)
+    removeScoresForList(list.id)
     if (remaining.length === 0) setIsManaging(false)
-    setScreen('landing')
-    setTimeout(() => setScreen('list'), 0)
+    setDeletedName(listDisplayName(list))
+    setDeleteTarget(null)
+    setVersion(v => v + 1)
   }
 
   return (
     <>
-      {/* 삭제 확인 모달 — fixed로 전체 화면 오버레이 */}
       {deleteTarget && (
         <div
-          style={{ position: 'fixed', inset: 0, zIndex: 50, background: 'rgba(0,0,0,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}
+          className="modal-overlay modal-overlay--fixed"
           onClick={() => setDeleteTarget(null)}
           role="dialog"
           aria-modal="true"
           aria-labelledby="delete-modal-title"
         >
-          <div
-            className="bg-bg border-[3px] border-ink rounded-[16px] px-6 py-5 text-center"
-            style={{ width: 'min(280px, 90vw)', boxShadow: 'var(--shadow-lg)' }}
-            onClick={e => e.stopPropagation()}
-          >
-            <div id="delete-modal-title" className="font-black text-[1rem] mb-1">
+          <div className="modal-panel" onClick={e => e.stopPropagation()}>
+            <div id="delete-modal-title" className="modal-title">
               {t('list_confirm_delete_title', lang)}
             </div>
-            <div className="text-[0.8rem] opacity-60 mb-5">{t('list_confirm_delete', lang)}</div>
-            <div className="flex gap-3">
-              <button
-                onClick={() => setDeleteTarget(null)}
-                className="btn-neo bg-white text-ink"
-                style={{ flex: 1, padding: '10px', fontSize: '0.85rem', borderColor: 'var(--color-ink)' }}
-              >
+            <div className="modal-body">
+              {t('list_confirm_delete', lang)}
+              <span className="modal-target">{listDisplayName(deleteTarget)}</span>
+            </div>
+            <div className="modal-actions">
+              <Button ref={cancelRef} variant="plain" onClick={() => setDeleteTarget(null)}>
                 {t('list_confirm_cancel', lang)}
-              </button>
-              <button
-                onClick={() => { doDelete(deleteTarget); setDeleteTarget(null) }}
-                className="btn-neo bg-danger text-white"
-                style={{ flex: 1, padding: '10px', fontSize: '0.85rem' }}
-              >
+              </Button>
+              <Button variant="danger" onClick={() => doDelete(deleteTarget)}>
                 {t('list_delete_btn', lang)}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
       )}
 
-      <Card scrollable>
+      <Card scrollable key={version}>
         <BackButton onClick={() => setScreen('landing')} label={t('back', lang)} />
 
         {/* 헤더: 제목 + 관리 토글 */}
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center justify-between mb-4 gap-2">
           <h1 className="font-black text-[1.35rem] tracking-tight">
             {t(isManaging ? 'list_title_manage' : 'list_title_play', lang)}
           </h1>
@@ -108,49 +111,65 @@ export default function ListScreen() {
           )}
         </div>
 
+        {deletedName && (
+          <div
+            role="status"
+            className="text-[0.8rem] font-bold mb-3 px-3 py-2 rounded-[8px] border-2"
+            style={{ borderColor: 'var(--border-strong)', background: 'var(--badge-bg)' }}
+          >
+            {t('list_deleted_notice', lang).replace('{name}', deletedName)}
+          </div>
+        )}
+
         {lists.length === 0 && (
-          <p className="text-[0.86rem] opacity-75 mb-4">{t('list_empty', lang)}</p>
+          <p className="text-[0.86rem] mb-4" style={{ color: 'var(--ink-muted)' }}>
+            {t('list_empty', lang)}
+          </p>
         )}
 
         {lists.map(list => (
           <div
             key={list.id}
-            className="border-[3px] border-ink rounded-[10px] px-3 py-[10px] mb-[10px] bg-white"
-            style={{ boxShadow: 'var(--shadow-md)' }}
+            className="border-[3px] rounded-[10px] px-3 py-[10px] mb-[10px]"
+            style={{
+              background: 'var(--surface)',
+              borderColor: 'var(--border-strong)',
+              boxShadow: 'var(--shadow-md)',
+            }}
           >
             <div className="font-bold mb-[2px]">
               {listDisplayName(list)}
               {list.builtin && (
                 <span
-                  className="inline-block bg-secondary text-white text-[0.68rem] font-bold px-2 py-0 rounded-full border-2 border-ink ml-2"
+                  className="inline-block bg-secondary text-white text-[0.68rem] font-bold rounded-full border-2 border-ink ml-2"
                   style={{ fontSize: '0.68rem', padding: '3px 9px' }}
                 >
                   {t('list_builtin_tag', lang)}
                 </span>
               )}
             </div>
-            <div className="text-[0.76rem] opacity-70 mb-2">
+            <div className="text-[0.76rem] mb-2" style={{ color: 'var(--ink-muted)' }}>
               {list.words.length}{t('list_count_suffix', lang)}
               {list.createdAt ? ` · ${formatDate(list.createdAt, lang)}` : ''}
             </div>
             <div className="flex gap-2">
               {!isManaging && (
-                <Button className="!py-2 !text-[0.82rem]" onClick={() => handlePlay(list)}>
+                <Button className="!py-[10px] !text-[0.82rem]" onClick={() => handlePlay(list)}>
                   {t('list_play_btn', lang)}
                 </Button>
               )}
               {isManaging && !list.builtin && (
                 <Button
                   variant="danger"
-                  className="!py-2 !text-[0.82rem]"
-                  onClick={() => confirmDelete(list.id)}
+                  className="!py-[10px] !text-[0.82rem]"
+                  onClick={() => setDeleteTarget(list)}
                 >
                   {t('list_delete_btn', lang)}
                 </Button>
               )}
               {isManaging && list.builtin && (
-                <span className="text-[0.76rem] opacity-40 py-2">
-                  {lang === 'ko' ? '기본 제공 목록은 삭제할 수 없어요' : 'Built-in lists cannot be deleted'}
+                <span className="text-[0.76rem] py-2" style={{ color: 'var(--ink-muted)' }}>
+                  {t('list_builtin_undeletable', lang)}
                 </span>
               )}
             </div>

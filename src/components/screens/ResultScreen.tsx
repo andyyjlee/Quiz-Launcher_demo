@@ -21,7 +21,12 @@ export default function ResultScreen() {
     return () => clearTimeout(timer)
   }, [isNewHighScore])
 
-  if (!currentList || !gameResult) { setScreen('landing'); return null }
+  // Redirect in an effect, not during render (StrictMode warns and it can loop).
+  const missingRun = !currentList || !gameResult
+  useEffect(() => {
+    if (missingRun) setScreen('landing')
+  }, [missingRun, setScreen])
+  if (!currentList || !gameResult) return null
 
   const progress = getProgress(currentList.id)
   const { score, bestStreakRun, wrongLog, correctLog, newAchievements } = gameResult
@@ -63,22 +68,21 @@ export default function ResultScreen() {
 
       <h1 className="font-black text-[1.35rem] mb-3 tracking-tight">{t('result_title', lang)}</h1>
 
-      {/* Score — gradient display */}
+      {/* Score — solid, on a fully bordered panel. The gradient this used
+          to run faded to ~1.6:1 at its right edge on parchment. */}
       <div
-        className="text-center mb-4 py-4 rounded-[12px]"
-        style={{ background: 'var(--preview-bg)', borderLeft: '3px solid var(--preview-accent)' }}
+        className="text-center mb-4 py-4 rounded-[12px] border-2"
+        style={{ background: 'var(--preview-bg)', borderColor: 'var(--preview-accent)' }}
       >
-        <p className="text-[0.62rem] font-bold opacity-40 uppercase tracking-widest mb-1">
+        <p
+          className="text-[0.66rem] font-bold uppercase tracking-widest mb-1"
+          style={{ color: 'var(--ink-muted)' }}
+        >
           {t('score_label', lang)}
         </p>
         <span
-          className="font-black text-[3rem] leading-none"
-          style={{
-            background: 'var(--landing-title-gradient)',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            backgroundClip: 'text',
-          }}
+          className="font-black text-[3.2rem] leading-none"
+          style={{ color: 'var(--landing-title-color)' }}
         >
           {score}
         </span>
@@ -86,7 +90,11 @@ export default function ResultScreen() {
 
       {/* Stats */}
       {statsRows.map(({ label, value, bar }) => (
-        <div key={label} className="py-[7px] border-b-2 border-dashed border-black/[0.13]">
+        <div
+          key={label}
+          className="py-[7px] border-b-2 border-dashed"
+          style={{ borderColor: 'var(--border-soft)' }}
+        >
           <div className="flex justify-between font-semibold text-[0.88rem]">
             <span>{label}</span>
             <span style={{ color: 'var(--badge-val-color)', fontWeight: 800 }}>{value}</span>
@@ -135,7 +143,11 @@ export default function ResultScreen() {
         <div className="mt-[10px]">
           <div className="text-[0.8rem] font-bold mb-[4px]">{t('result_wrong_title', lang)}</div>
           {wrongLog.map((w, i) => (
-            <div key={i} className="text-[0.8rem] py-[5px] border-b border-black/[0.08]">
+            <div
+              key={i}
+              className="text-[0.8rem] py-[5px] border-b"
+              style={{ borderColor: 'var(--border-soft)' }}
+            >
               <b className="text-ink">{w.word}</b>
               {w.reading ? ` (${w.reading})` : ''} — {getMeaning(w, lang)}
             </div>

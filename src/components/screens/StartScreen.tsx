@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useApp } from '../../context/AppContext'
 import { t, catLabel } from '../../i18n'
 import { getProgress } from '../../utils/storage'
@@ -13,7 +14,11 @@ export default function StartScreen() {
     setScreen, setSelectedMode, setTimeLimitEnabled, setInfiniteLivesEnabled,
   } = useApp()
 
-  if (!currentList) { setScreen('landing'); return null }
+  // Redirect in an effect, not during render (StrictMode warns and it can loop).
+  useEffect(() => {
+    if (!currentList) setScreen('landing')
+  }, [currentList, setScreen])
+  if (!currentList) return null
 
   const progress = getProgress(currentList.id)
   const listName = currentList.builtin ? t('builtin_list_name', lang) : (currentList.name ?? '')

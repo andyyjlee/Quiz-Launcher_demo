@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
 
 type Variant = 'primary' | 'secondary' | 'accent' | 'plain' | 'danger'
 
@@ -7,18 +7,24 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ReactNode
 }
 
+// Variants set CSS custom properties that .btn-neo reads, so a theme
+// override can never collapse primary / plain / danger into one colour.
 const variantClass: Record<Variant, string> = {
-  primary:   'bg-primary text-white',
-  secondary: 'bg-secondary text-white',
-  accent:    'bg-accent text-ink',
-  plain:     'bg-white text-ink',
-  danger:    'bg-danger text-white',
+  primary:   'btn-neo--primary',
+  secondary: 'btn-neo--secondary',
+  accent:    'btn-neo--accent',
+  plain:     'btn-neo--plain',
+  danger:    'btn-neo--danger',
 }
 
-export default function Button({ variant = 'primary', children, className = '', ...rest }: ButtonProps) {
+const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+  { variant = 'primary', children, className = '', ...rest }, ref,
+) {
   return (
-    <button className={`btn-neo ${variantClass[variant]} ${className}`} {...rest}>
+    <button ref={ref} className={`btn-neo ${variantClass[variant]} ${className}`} {...rest}>
       {children}
     </button>
   )
-}
+})
+
+export default Button

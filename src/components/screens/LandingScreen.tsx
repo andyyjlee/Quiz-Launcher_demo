@@ -61,7 +61,7 @@ export default function LandingScreen() {
       <button
         className="landing-settings-btn"
         onClick={() => setScreen('settings')}
-        aria-label="Settings"
+        aria-label={t('settings_title', lang)}
       >
         <IconGear />
       </button>
@@ -73,13 +73,13 @@ export default function LandingScreen() {
       {/* Primary: New Game */}
       <button className="btn-start" onClick={() => setScreen('list')}>
         <IconPlay />
-        <span>{lang === 'ko' ? '새 게임' : 'Start'}</span>
+        <span>{t('nav_new_game', lang)}</span>
       </button>
 
       {/* Word Reader */}
       <button className="btn-read" onClick={() => setScreen('wordreader')}>
         <IconBook size={16} />
-        <span>{lang === 'ko' ? '단어장 읽기' : 'Read Word List'}</span>
+        <span>{t('nav_word_reader', lang)}</span>
       </button>
 
       {/* Secondary: Review + Scores */}
@@ -88,10 +88,10 @@ export default function LandingScreen() {
           className="btn-secondary-outline"
           onClick={hasEnough ? startReview : undefined}
           disabled={!hasEnough}
-          title={!hasEnough ? t('review_no_words', lang) : undefined}
+          aria-describedby={!hasEnough ? 'review-hint' : undefined}
         >
           <IconBook />
-          <span>{lang === 'ko' ? '복습' : 'Review'}</span>
+          <span>{t('nav_review', lang)}</span>
           {hasEnough && (
             <span className="landing-badge-count">{wrongWords.length}</span>
           )}
@@ -101,9 +101,17 @@ export default function LandingScreen() {
           onClick={() => setScreen('leaderboard')}
         >
           <IconTrophy />
-          <span>{lang === 'ko' ? '최고기록' : 'Scores'}</span>
+          <span>{t('nav_leaderboard', lang)}</span>
         </button>
       </div>
+
+      {/* This used to be a title attribute — a hover tooltip, on a
+          mobile-first product, i.e. invisible to the whole audience. */}
+      {!hasEnough && (
+        <p id="review-hint" className="landing-hint">
+          {t('review_progress_hint', lang).replace('{n}', String(wrongWords.length))}
+        </p>
+      )}
     </Card>
   )
 }
