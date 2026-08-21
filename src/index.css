@@ -411,6 +411,7 @@
 .game-quit-btn:focus-visible,
 .list-manage-toggle:focus-visible,
 .word-reader-list-btn:focus-visible,
+.word-reader-reshuffle-btn:focus-visible,
 .back-btn:focus-visible,
 input:focus-visible {
   outline: 3px solid var(--focus-ring);
@@ -922,6 +923,32 @@ input, textarea { caret-color: var(--focus-ring); }
   color: var(--color-ink);
   text-align: right;
   line-height: 1.35;
+}
+
+.word-reader-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.word-reader-toolbar .btn-mode {
+  flex: 0 0 auto;
+}
+.word-reader-reshuffle-btn {
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  text-decoration: underline;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 2px;
+}
+.word-reader-meaning--masked {
+  letter-spacing: 2px;
+  color: var(--ink-muted);
 }
 
 /* ═══════════════════════════════════════════════════════
