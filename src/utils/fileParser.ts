@@ -110,6 +110,29 @@ export function groupIntoGrid(
   })
 }
 
+async function parsePdf(file: File): Promise<Word[]> {
+  const pdfjsLib = await import('pdfjs-dist')
+  pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
+    'pdfjs-dist/build/pdf.worker.mjs',
+    import.meta.url,
+  ).toString()
+
+  const buf = await file.arrayBuffer()
+  const doc = await pdfjsLib.getDocument({ data: buf }).promise
+
+  const allRows: string[][] = []
+  for (let pageNum = 1; pageNum <= doc.numPages; pageNum++) {
+    const page = await doc.getPage(pageNum)
+    const content = await page.getTextContent()
+    const items: PositionedText[] = (content.items as Array<{ str?: string; transform: number[]; width: number }>)
+      .filter(it => it.str && it.str.trim() !== '')
+      .map(it => ({ str: it.str!, x: it.transform[4], y: it.transform[5], width: it.width }))
+    allRows.push(...groupIntoGrid(items))
+  }
+
+  return rowsToWords(allRows)
+}
+
 function rowsToWords(rows: string[][]): Word[] {
   const cols = detectColumns(rows)
   if (!cols) return []
@@ -152,6 +175,10 @@ export async function parseFile(file: File): Promise<Word[]> {
       )
     )
     return rowsToWords(rows)
+  }
+
+  if (ext === 'pdf') {
+    return parsePdf(file)
   }
 
   throw new Error('unsupported file type')
