@@ -65,13 +65,15 @@ export function detectColumns(rows: string[][]): { wordCol: number; meaningCol: 
 }
 
 function rowsToWords(rows: string[][]): Word[] {
+  const cols = detectColumns(rows)
+  if (!cols) return []
+  const { wordCol, meaningCol } = cols
   return rows
-    .slice(1)
     .map(r => ({
-      word:    (r[0] != null ? String(r[0]) : '').trim(),
-      meaning: (r[1] != null ? String(r[1]) : '').trim(),
+      word:    (r[wordCol] != null ? String(r[wordCol]) : '').trim(),
+      meaning: (r[meaningCol] != null ? String(r[meaningCol]) : '').trim(),
     }))
-    .filter(w => w.word && w.meaning)
+    .filter(w => w.word && w.meaning && scriptScore(w.word).ja > 0)
 }
 
 export async function parseFile(file: File): Promise<Word[]> {

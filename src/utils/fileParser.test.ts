@@ -86,3 +86,53 @@ describe('detectColumns', () => {
     expect(detectColumns(rows)).toBeNull()
   })
 })
+
+import { parseFile } from './fileParser'
+
+// rowsToWords itself isn't exported (internal to parseFile's CSV/XLSX/DOCX/PDF
+// branches), so these tests exercise it indirectly through a CSV File — the
+// thinnest public entry point that reaches it.
+function csvFile(text: string): File {
+  return new File([text], 'test.csv', { type: 'text/csv' })
+}
+
+describe('CSV parsing via parseFile (exercises rowsToWords)', () => {
+  it('parses a standard 2-column file with a header row (regression)', async () => {
+    const csv = '단어,뜻\n食べる,먹다\n飲む,마시다\n見る,보다\n聞く,듣다\n'
+    const words = await parseFile(csvFile(csv))
+    expect(words).toEqual([
+      { word: '食べる', meaning: '먹다' },
+      { word: '飲む', meaning: '마시다' },
+      { word: '見る', meaning: '보다' },
+      { word: '聞く', meaning: '듣다' },
+    ])
+  })
+
+  it('parses a standard 2-column file with no header row', async () => {
+    const csv = '食べる,먹다\n飲む,마시다\n見る,보다\n聞く,듣다\n'
+    const words = await parseFile(csvFile(csv))
+    expect(words).toEqual([
+      { word: '食べる', meaning: '먹다' },
+      { word: '飲む', meaning: '마시다' },
+      { word: '見る', meaning: '보다' },
+      { word: '聞く', meaning: '듣다' },
+    ])
+  })
+
+  it('parses a reordered, multi-column file, ignoring extra columns', async () => {
+    const csv = '번호,뜻,품사,단어\n1,먹다,verb,食べる\n2,마시다,verb,飲む\n3,보다,verb,見る\n4,듣다,verb,聞く\n'
+    const words = await parseFile(csvFile(csv))
+    expect(words).toEqual([
+      { word: '食べる', meaning: '먹다' },
+      { word: '飲む', meaning: '마시다' },
+      { word: '見る', meaning: '보다' },
+      { word: '聞く', meaning: '듣다' },
+    ])
+  })
+
+  it('returns an empty array when no Japanese/Korean columns are found', async () => {
+    const csv = 'word,meaning\napple,fruit\nbanana,fruit\n'
+    const words = await parseFile(csvFile(csv))
+    expect(words).toEqual([])
+  })
+})
