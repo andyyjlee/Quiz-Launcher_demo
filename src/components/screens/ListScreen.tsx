@@ -6,6 +6,7 @@ import {
   deleteProgress, removeScoresForList,
 } from '../../utils/storage'
 import type { WordList } from '../../types'
+import { wordLanguageLabel } from '../../utils/wordLanguages'
 import Card from '../ui/Card'
 import Button from '../ui/Button'
 import BackButton from '../ui/BackButton'
@@ -26,6 +27,12 @@ export default function ListScreen() {
   const [version, setVersion] = useState(0)
   const lists = loadAllWordLists()
   const hasCustom = lists.some(l => !l.builtin)
+
+  const [filterLanguage, setFilterLanguage] = useState<string | null>(null)
+  const languagesPresent = Array.from(
+    new Set(lists.map(l => l.language).filter((l): l is string => !!l))
+  )
+  const visibleLists = filterLanguage ? lists.filter(l => l.language === filterLanguage) : lists
 
   const [isManaging, setIsManaging] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<WordList | null>(null)
@@ -121,13 +128,39 @@ export default function ListScreen() {
           </div>
         )}
 
+        {languagesPresent.length >= 2 && (
+          <div className="flex flex-wrap gap-2 mb-3">
+            <button
+              className={`list-manage-toggle${filterLanguage === null ? ' active' : ''}`}
+              onClick={() => setFilterLanguage(null)}
+            >
+              {t('list_filter_all_languages', lang)}
+            </button>
+            {languagesPresent.map(code => (
+              <button
+                key={code}
+                className={`list-manage-toggle${filterLanguage === code ? ' active' : ''}`}
+                onClick={() => setFilterLanguage(code)}
+              >
+                {wordLanguageLabel(code, lang)}
+              </button>
+            ))}
+          </div>
+        )}
+
         {lists.length === 0 && (
           <p className="text-[0.86rem] mb-4" style={{ color: 'var(--ink-muted)' }}>
             {t('list_empty', lang)}
           </p>
         )}
 
-        {lists.map(list => (
+        {lists.length > 0 && visibleLists.length === 0 && (
+          <p className="text-[0.86rem] mb-4" style={{ color: 'var(--ink-muted)' }}>
+            {t('list_filter_empty', lang)}
+          </p>
+        )}
+
+        {visibleLists.map(list => (
           <div
             key={list.id}
             className="border-[3px] rounded-[10px] px-3 py-[10px] mb-[10px]"

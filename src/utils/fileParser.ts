@@ -73,6 +73,61 @@ export function detectColumns(rows: string[][]): { wordCol: number; meaningCol: 
   return { wordCol, meaningCol }
 }
 
+export interface ColumnSelection {
+  wordCol: number
+  meaningCol: number
+}
+
+function avgScore(rows: string[][], col: number, key: 'ja' | 'ko'): number {
+  const scores = rows.map(r => scriptScore(r[col] != null ? String(r[col]) : '')[key])
+  return scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : 0
+}
+
+// Row 0 is guessed to be a header when the *rest* of the rows establish a
+// dominant script for a column (e.g. Japanese word / Korean meaning) that
+// row 0's own cell in that column breaks. If no dominant script exists at
+// all (e.g. a Latin-script word column), this always guesses false — the
+// user decides via the header checkbox instead.
+export function guessHeaderRow(rows: string[][], cols: ColumnSelection): boolean {
+  if (rows.length < 2) return false
+  const rest = rows.slice(1)
+  const wordDominantJa = avgScore(rest, cols.wordCol, 'ja') >= DETECTION_THRESHOLD
+  const meaningDominantKo = avgScore(rest, cols.meaningCol, 'ko') >= DETECTION_THRESHOLD
+  const header = rows[0]
+  const headerWord = header[cols.wordCol] != null ? String(header[cols.wordCol]) : ''
+  const headerMeaning = header[cols.meaningCol] != null ? String(header[cols.meaningCol]) : ''
+  return (
+    (wordDominantJa && scriptScore(headerWord).ja < DETECTION_THRESHOLD) ||
+    (meaningDominantKo && scriptScore(headerMeaning).ko < DETECTION_THRESHOLD)
+  )
+}
+
+export interface TableAnalysis {
+  colCount: number
+  wordCol: number | null
+  meaningCol: number | null
+  headerGuess: boolean
+}
+
+// Column identification is column-count-driven, not language-driven: a
+// 2-column file is always left=word/right=meaning (no script assumption,
+// so any language works); 3+ columns fall back to the script-based
+// detectColumns() heuristic as a best-effort guess the caller may need to
+// let the user override.
+export function analyzeTable(rows: string[][]): TableAnalysis {
+  const colCount = rows.reduce((max, r) => Math.max(max, r.length), 0)
+  if (colCount < 2) return { colCount, wordCol: null, meaningCol: null, headerGuess: false }
+
+  if (colCount === 2) {
+    const cols: ColumnSelection = { wordCol: 0, meaningCol: 1 }
+    return { colCount, ...cols, headerGuess: guessHeaderRow(rows, cols) }
+  }
+
+  const detected = detectColumns(rows)
+  if (!detected) return { colCount, wordCol: null, meaningCol: null, headerGuess: false }
+  return { colCount, ...detected, headerGuess: guessHeaderRow(rows, detected) }
+}
+
 export interface PositionedText {
   str: string
   x: number
@@ -125,19 +180,17 @@ export function groupIntoGrid(
   })
 }
 
-function rowsToWords(rows: string[][]): Word[] {
-  const cols = detectColumns(rows)
-  if (!cols) return []
-  const { wordCol, meaningCol } = cols
-  return rows
+export function rowsToWords(rows: string[][], cols: ColumnSelection, skipFirstRow: boolean): Word[] {
+  const dataRows = skipFirstRow ? rows.slice(1) : rows
+  return dataRows
     .map(r => ({
-      word:    (r[wordCol] != null ? String(r[wordCol]) : '').trim(),
-      meaning: (r[meaningCol] != null ? String(r[meaningCol]) : '').trim(),
+      word:    (r[cols.wordCol] != null ? String(r[cols.wordCol]) : '').trim(),
+      meaning: (r[cols.meaningCol] != null ? String(r[cols.meaningCol]) : '').trim(),
     }))
-    .filter(w => w.word && w.meaning && scriptScore(w.word).ja > 0 && scriptScore(w.meaning).ko > 0)
+    .filter(w => w.word && w.meaning)
 }
 
-async function parsePdf(file: File): Promise<Word[]> {
+async function parsePdfRows(file: File): Promise<string[][]> {
   const pdfjsLib = await import('pdfjs-dist')
   pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
     'pdfjs-dist/build/pdf.worker.mjs',
@@ -157,16 +210,16 @@ async function parsePdf(file: File): Promise<Word[]> {
     allRows.push(...groupIntoGrid(items))
   }
 
-  return rowsToWords(allRows)
+  return allRows
 }
 
-export async function parseFile(file: File): Promise<Word[]> {
+export async function parseFile(file: File): Promise<string[][]> {
   const ext = file.name.split('.').pop()?.toLowerCase() ?? ''
 
   if (ext === 'csv') {
     const text = await file.text()
     const result = Papa.parse<string[]>(text, { skipEmptyLines: true })
-    return rowsToWords(result.data)
+    return result.data
   }
 
   if (ext === 'xlsx' || ext === 'xls') {
@@ -174,8 +227,7 @@ export async function parseFile(file: File): Promise<Word[]> {
     const wb = XLSX.read(buf, { type: 'array' })
     const sheet = wb.Sheets[wb.SheetNames[0]]
     const raw = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, defval: '' })
-    const rows: string[][] = raw.map(r => r.map(c => (c == null ? '' : String(c))))
-    return rowsToWords(rows)
+    return raw.map(r => r.map(c => (c == null ? '' : String(c))))
   }
 
   if (ext === 'docx') {
@@ -185,16 +237,15 @@ export async function parseFile(file: File): Promise<Word[]> {
     const doc = new DOMParser().parseFromString(result.value, 'text/html')
     const table = doc.querySelector('table')
     if (!table) return []
-    const rows = Array.from(table.querySelectorAll('tr')).map(tr =>
+    return Array.from(table.querySelectorAll('tr')).map(tr =>
       Array.from(tr.querySelectorAll('td,th')).map(td =>
         td.textContent?.replace(/\s+/g, ' ').trim() ?? ''
       )
     )
-    return rowsToWords(rows)
   }
 
   if (ext === 'pdf') {
-    return parsePdf(file)
+    return parsePdfRows(file)
   }
 
   throw new Error('unsupported file type')

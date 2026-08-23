@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import * as XLSX from 'xlsx'
-import { scriptScore, detectColumns, parseFile, groupIntoGrid, type PositionedText } from './fileParser'
+import { scriptScore, detectColumns, parseFile, groupIntoGrid, guessHeaderRow, analyzeTable, rowsToWords, type PositionedText } from './fileParser'
 
 // rowsToWords itself isn't exported (internal to parseFile's CSV/XLSX/DOCX/PDF
 // branches), so these tests exercise it indirectly through a CSV/XLSX File —
@@ -117,90 +117,186 @@ describe('detectColumns', () => {
   })
 })
 
-describe('CSV parsing via parseFile (exercises rowsToWords)', () => {
-  it('parses a standard 2-column file with a header row (regression)', async () => {
-    const csv = '단어,뜻\n食べる,먹다\n飲む,마시다\n見る,보다\n聞く,듣다\n'
-    const words = await parseFile(csvFile(csv))
-    expect(words).toEqual([
-      { word: '食べる', meaning: '먹다' },
-      { word: '飲む', meaning: '마시다' },
-      { word: '見る', meaning: '보다' },
-      { word: '聞く', meaning: '듣다' },
-    ])
+describe('guessHeaderRow', () => {
+  it('guesses true when the header word cell breaks the Japanese pattern of the rest', () => {
+    const rows = [
+      ['단어', '뜻'],
+      ['食べる', '먹다'],
+      ['飲む', '마시다'],
+    ]
+    expect(guessHeaderRow(rows, { wordCol: 0, meaningCol: 1 })).toBe(true)
   })
 
-  it('parses a standard 2-column file with no header row', async () => {
-    const csv = '食べる,먹다\n飲む,마시다\n見る,보다\n聞く,듣다\n'
-    const words = await parseFile(csvFile(csv))
-    expect(words).toEqual([
-      { word: '食べる', meaning: '먹다' },
-      { word: '飲む', meaning: '마시다' },
-      { word: '見る', meaning: '보다' },
-      { word: '聞く', meaning: '듣다' },
-    ])
+  it('guesses true when the header meaning cell breaks the Korean pattern of the rest (word cell itself looks Japanese)', () => {
+    const rows = [
+      ['単語', '意味'],
+      ['食べる', '먹다'],
+      ['飲む', '마시다'],
+    ]
+    expect(guessHeaderRow(rows, { wordCol: 0, meaningCol: 1 })).toBe(true)
   })
 
-  it('parses a reordered, multi-column file, ignoring extra columns', async () => {
-    const csv = '번호,뜻,품사,단어\n1,먹다,verb,食べる\n2,마시다,verb,飲む\n3,보다,verb,見る\n4,듣다,verb,聞く\n'
-    const words = await parseFile(csvFile(csv))
-    expect(words).toEqual([
-      { word: '食べる', meaning: '먹다' },
-      { word: '飲む', meaning: '마시다' },
-      { word: '見る', meaning: '보다' },
-      { word: '聞く', meaning: '듣다' },
-    ])
+  it('guesses false when there is no dominant script to break (e.g. a German word column)', () => {
+    const rows = [
+      ['Wort', '뜻'],
+      ['Haus', '집'],
+      ['Baum', '나무'],
+    ]
+    expect(guessHeaderRow(rows, { wordCol: 0, meaningCol: 1 })).toBe(false)
   })
 
-  it('excludes a Japanese-language header row (単語/意味), which is not caught by ja-only filtering', async () => {
-    const csv = '単語,意味\n食べる,먹다\n飲む,마시다\n見る,보다\n聞く,듣다\n'
-    const words = await parseFile(csvFile(csv))
-    expect(words).toEqual([
-      { word: '食べる', meaning: '먹다' },
-      { word: '飲む', meaning: '마시다' },
-      { word: '見る', meaning: '보다' },
-      { word: '聞く', meaning: '듣다' },
-    ])
-  })
-
-  it('returns an empty array when no Japanese/Korean columns are found', async () => {
-    const csv = 'word,meaning\napple,fruit\nbanana,fruit\n'
-    const words = await parseFile(csvFile(csv))
-    expect(words).toEqual([])
+  it('guesses false for a single-row table', () => {
+    expect(guessHeaderRow([['식빵', '식빵뜻']], { wordCol: 0, meaningCol: 1 })).toBe(false)
   })
 })
 
-describe('XLSX parsing via parseFile', () => {
-  it('parses a standard 2-column sheet with a header row (regression)', async () => {
+describe('analyzeTable', () => {
+  it('fixes 2-column files to left=word, right=meaning, and guesses the header', () => {
     const rows = [
+      ['단어', '뜻'],
+      ['食べる', '먹다'],
+      ['飲む', '마시다'],
+    ]
+    expect(analyzeTable(rows)).toEqual({ colCount: 2, wordCol: 0, meaningCol: 1, headerGuess: true })
+  })
+
+  it('does not reorder a 2-column file even when meaning/word are positionally swapped', () => {
+    const rows = [
+      ['뜻', '단어'],
+      ['먹다', '食べる'],
+    ]
+    expect(analyzeTable(rows)).toEqual({ colCount: 2, wordCol: 0, meaningCol: 1, headerGuess: false })
+  })
+
+  it('delegates to detectColumns for 3+ column files', () => {
+    const rows = [
+      ['번호', '단어', '품사', '뜻'],
+      ['1', '食べる', 'verb', '먹다'],
+      ['2', '飲む', 'verb', '마시다'],
+      ['3', '見る', 'verb', '보다'],
+      ['4', '聞く', 'verb', '듣다'],
+    ]
+    expect(analyzeTable(rows)).toEqual({ colCount: 4, wordCol: 1, meaningCol: 3, headerGuess: true })
+  })
+
+  it('returns null columns for a 3+ column file with no clear script pattern (needs manual selection)', () => {
+    const rows = [
+      ['#', 'Wort', 'Bedeutung'],
+      ['1', 'Haus', '집'],
+      ['2', 'Baum', '나무'],
+    ]
+    expect(analyzeTable(rows)).toEqual({ colCount: 3, wordCol: null, meaningCol: null, headerGuess: false })
+  })
+
+  it('returns null columns for a file with fewer than 2 columns', () => {
+    expect(analyzeTable([['word1'], ['word2']])).toEqual({ colCount: 1, wordCol: null, meaningCol: null, headerGuess: false })
+  })
+})
+
+describe('parseFile (CSV)', () => {
+  it('returns raw rows, header included, for a 2-column file', async () => {
+    const csv = '단어,뜻\n食べる,먹다\n飲む,마시다\n見る,보다\n聞く,듣다\n'
+    const rows = await parseFile(csvFile(csv))
+    expect(rows).toEqual([
       ['단어', '뜻'],
       ['食べる', '먹다'],
       ['飲む', '마시다'],
       ['見る', '보다'],
       ['聞く', '듣다'],
-    ]
-    const words = await parseFile(xlsxFile(rows))
-    expect(words).toEqual([
-      { word: '食べる', meaning: '먹다' },
-      { word: '飲む', meaning: '마시다' },
-      { word: '見る', meaning: '보다' },
-      { word: '聞く', meaning: '듣다' },
     ])
   })
 
-  it('does not crash on a sheet with an extra numeric column (e.g. a 번호 index column)', async () => {
+  it('returns the raw rows unchanged even when no column looks Japanese/Korean (detection is no longer parseFile\'s job)', async () => {
+    const csv = 'word,meaning\napple,fruit\nbanana,fruit\n'
+    const rows = await parseFile(csvFile(csv))
+    expect(rows).toEqual([
+      ['word', 'meaning'],
+      ['apple', 'fruit'],
+      ['banana', 'fruit'],
+    ])
+  })
+})
+
+describe('parseFile (XLSX)', () => {
+  it('returns raw rows for a standard sheet', async () => {
+    const rows = [
+      ['단어', '뜻'],
+      ['食べる', '먹다'],
+      ['飲む', '마시다'],
+    ]
+    const result = await parseFile(xlsxFile(rows))
+    expect(result).toEqual(rows)
+  })
+
+  it('coerces numeric cells to strings (no crash on a numeric index column)', async () => {
     const rows: unknown[][] = [
       ['번호', '단어', '뜻'],
       [1, '食べる', '먹다'],
       [2, '飲む', '마시다'],
-      [3, '見る', '보다'],
-      [4, '聞く', '듣다'],
     ]
-    const words = await parseFile(xlsxFile(rows))
-    expect(words).toEqual([
+    const result = await parseFile(xlsxFile(rows))
+    expect(result).toEqual([
+      ['번호', '단어', '뜻'],
+      ['1', '食べる', '먹다'],
+      ['2', '飲む', '마시다'],
+    ])
+  })
+})
+
+describe('rowsToWords', () => {
+  it('extracts word/meaning from the given columns, skipping the header row when asked', () => {
+    const rows = [
+      ['단어', '뜻'],
+      ['食べる', '먹다'],
+      ['飲む', '마시다'],
+    ]
+    expect(rowsToWords(rows, { wordCol: 0, meaningCol: 1 }, true)).toEqual([
       { word: '食べる', meaning: '먹다' },
       { word: '飲む', meaning: '마시다' },
-      { word: '見る', meaning: '보다' },
-      { word: '聞く', meaning: '듣다' },
+    ])
+  })
+
+  it('keeps the first row when skipFirstRow is false', () => {
+    const rows = [
+      ['食べる', '먹다'],
+      ['飲む', '마시다'],
+    ]
+    expect(rowsToWords(rows, { wordCol: 0, meaningCol: 1 }, false)).toEqual([
+      { word: '食べる', meaning: '먹다' },
+      { word: '飲む', meaning: '마시다' },
+    ])
+  })
+
+  it('filters out rows with an empty word or meaning cell', () => {
+    const rows = [
+      ['食べる', '먹다'],
+      ['', '마시다'],
+      ['見る', ''],
+    ]
+    expect(rowsToWords(rows, { wordCol: 0, meaningCol: 1 }, false)).toEqual([
+      { word: '食べる', meaning: '먹다' },
+    ])
+  })
+
+  it('extracts non-Japanese words correctly (e.g. German), since script is no longer required', () => {
+    const rows = [
+      ['Wort', 'Bedeutung'],
+      ['Haus', '집'],
+      ['Baum', '나무'],
+    ]
+    expect(rowsToWords(rows, { wordCol: 0, meaningCol: 1 }, true)).toEqual([
+      { word: 'Haus', meaning: '집' },
+      { word: 'Baum', meaning: '나무' },
+    ])
+  })
+
+  it('reads columns by index regardless of order (reordered file)', () => {
+    const rows = [
+      ['번호', '뜻', '품사', '단어'],
+      ['1', '먹다', 'verb', '食べる'],
+    ]
+    expect(rowsToWords(rows, { wordCol: 3, meaningCol: 1 }, true)).toEqual([
+      { word: '食べる', meaning: '먹다' },
     ])
   })
 })

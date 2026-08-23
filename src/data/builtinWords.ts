@@ -173,6 +173,7 @@ export function getBuiltinList(): WordList {
     hasCategories: true,
     createdAt: null,
     words: BUILTIN_WORDS,
+    language: 'ja',
   }
 }
 

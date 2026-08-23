@@ -17,6 +17,7 @@ export interface WordList {
   hasCategories: boolean
   createdAt: string | null
   words: Word[]
+  language?: string
 }
 
 export interface Progress {
