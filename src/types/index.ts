@@ -41,6 +41,7 @@ export type Screen =
   | 'settings'
   | 'list'
   | 'upload'
+  | 'aidict'
   | 'leaderboard'
   | 'start'
   | 'game'

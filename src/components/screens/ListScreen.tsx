@@ -11,6 +11,10 @@ import Card from '../ui/Card'
 import Button from '../ui/Button'
 import BackButton from '../ui/BackButton'
 
+// A quiz needs the correct answer plus 3 distractors; fewer words can't fill
+// the options. Upload enforces this, but AI-dictionary lists can start with 1.
+const MIN_PLAYABLE_WORDS = 4
+
 function formatDate(iso: string | null, lang: string) {
   if (!iso) return ''
   try {
@@ -186,10 +190,15 @@ export default function ListScreen() {
               {list.createdAt ? ` · ${formatDate(list.createdAt, lang)}` : ''}
             </div>
             <div className="flex gap-2">
-              {!isManaging && (
+              {!isManaging && list.words.length >= MIN_PLAYABLE_WORDS && (
                 <Button className="!py-[10px] !text-[0.82rem]" onClick={() => handlePlay(list)}>
                   {t('list_play_btn', lang)}
                 </Button>
+              )}
+              {!isManaging && list.words.length < MIN_PLAYABLE_WORDS && (
+                <span className="text-[0.76rem] py-2" style={{ color: 'var(--ink-muted)' }}>
+                  {t('list_too_few', lang).replace('{n}', String(MIN_PLAYABLE_WORDS - list.words.length))}
+                </span>
               )}
               {isManaging && !list.builtin && (
                 <Button

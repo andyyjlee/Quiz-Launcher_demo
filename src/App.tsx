@@ -4,6 +4,7 @@ import LandingScreen from './components/screens/LandingScreen'
 import SettingsScreen from './components/screens/SettingsScreen'
 import ListScreen from './components/screens/ListScreen'
 import UploadScreen from './components/screens/UploadScreen'
+import AiDictScreen from './components/screens/AiDictScreen'
 import LeaderboardScreen from './components/screens/LeaderboardScreen'
 import StartScreen from './components/screens/StartScreen'
 import GameScreen from './components/screens/GameScreen'
@@ -26,6 +27,7 @@ function AppInner() {
         {screen === 'settings'    && <SettingsScreen />}
         {screen === 'list'        && <ListScreen />}
         {screen === 'upload'      && <UploadScreen />}
+        {screen === 'aidict'      && <AiDictScreen />}
         {screen === 'leaderboard' && <LeaderboardScreen />}
         {screen === 'start'       && <StartScreen />}
         {screen === 'game'        && <GameScreen />}

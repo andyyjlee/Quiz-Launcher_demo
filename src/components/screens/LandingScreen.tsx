@@ -29,6 +29,13 @@ function IconTrophy() {
     </svg>
   )
 }
+function IconSparkle({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.6 2.6M15.8 15.8l2.6 2.6M18.4 5.6l-2.6 2.6M8.2 15.8l-2.6 2.6" />
+    </svg>
+  )
+}
 function IconGear() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -80,6 +87,12 @@ export default function LandingScreen() {
       <button className="btn-read" onClick={() => setScreen('wordreader')}>
         <IconBook size={16} />
         <span>{t('nav_word_reader', lang)}</span>
+      </button>
+
+      {/* AI Dictionary */}
+      <button className="btn-read" onClick={() => setScreen('aidict')}>
+        <IconSparkle size={16} />
+        <span>{t('nav_ai_dict', lang)}</span>
       </button>
 
       {/* Secondary: Review + Scores */}

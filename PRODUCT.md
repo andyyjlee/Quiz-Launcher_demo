@@ -51,6 +51,6 @@ Two mechanisms are equally core and neither substitutes for the other:
 
 1. The survival-game feel (tension, momentum, feedback) is not decoration — it is the retention mechanism and must not be diluted into a flat flashcard UI.
 2. Any word list a user uploads must get first-class game treatment identical to the built-in list; the game must never assume Japanese-specific structure (e.g. readings) is present.
-3. Zero-backend is a deliberate, durable constraint, not a gap to fill — do not introduce accounts, servers, or cross-device sync.
+3. Zero-backend is a deliberate, durable constraint, not a gap to fill — do not introduce accounts, servers, or cross-device sync. (Sole exception: `/api/define`, one stateless serverless function that proxies a single word to the Gemini API so the shared API key is never shipped to the browser. It holds no data, has no database, and does not enable sync — all word lists still live only in `localStorage`.)
 4. The player's own device is the only source of truth; never design a flow that silently loses local data without a clear, confirmed action (e.g. list deletion already warns that scores go with it).
 5. Small-scale, personal/shared-with-known-people distribution — design for a trusted, informal audience, not public-scale abuse cases (spam uploads, moderation, etc.).

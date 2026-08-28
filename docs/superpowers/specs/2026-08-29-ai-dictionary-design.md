@@ -281,13 +281,16 @@ Body:
 
 ## 9. 남은 결정 / 범위
 
-### 아직 확정 안 함 (구현 중에 정함, 지금 막지 않음)
+### 확정됨 (구현 완료)
 
-- 정확한 Gemini 모델 ID (AI Studio에서 확인).
-- 하루 상한 숫자 (기본 50 제안 → 실제 무료 한도 보고 조정).
-- 에러 문구 최종 ko/en 카피.
-- "덮어쓰기" 시 기존 `pos`/`ex`/`exKo`까지 **전부 교체**할지 (제안: 전부 교체).
-- 결과 카드에서 저장 전 사용자가 뜻·예문을 손으로 고칠 수 있게 할지 (제안: v1은 편집 없음, 덮어쓰기로 재생성).
+- **Gemini 모델 ID**: `gemini-2.5-flash-lite` (무료 티어 유효 확인: 15 RPM / 250k TPM / 1,000 RPD). `GEMINI_MODEL` 환경변수로 교체 가능.
+- **하루 상한**: 기기당 50회 (`DAILY_LOOKUP_CAP`). 공유 키 1,000 RPD 대비 소규모 대상이라 여유. 연타 간격 4초(`MIN_GAP_MS`, ~15 RPM 대응).
+- **에러 문구**: `src/i18n/index.ts`의 `aidict_err_*` / `aidict_quota_*` (ko/en) 확정.
+- **"덮어쓰기"**: 기존 항목을 새 결과로 **전부 교체** (`addWordToList(..., { overwrite: true })`).
+
+### 아직 확정 안 함 (지금 막지 않음)
+
+- 결과 카드에서 저장 전 사용자가 뜻·예문을 손으로 고칠 수 있게 할지 (현재: 편집 없음, 덮어쓰기로 재생성).
 
 ### 범위 밖 (이번엔 안 함)
 
@@ -313,6 +316,19 @@ Body:
 
 ---
 
-## 다음 단계
+## 진행 현황 (2026-08-29)
 
-이 문서 검토 후 이상 없으면 → 구현 계획(writing-plans)으로 넘어가 Phase 1·2를 작업 단위로 쪼갠다.
+- **Phase 1** (중계 함수) — 완료. `api/define.ts` + `src/lib/aiDictionary.ts` (+ 22 테스트).
+- **Phase 2** (데이터·저장) — 완료. `Word.pos`, `createAiWordList`, `addWordToList` (+ 8 테스트).
+- **Phase 3** (화면) — 완료. `AiDictScreen`, 홈 버튼, 라우팅, i18n, `src/lib/defineClient.ts` (+ 7 테스트).
+- **Phase 4** (쿼터 보호) — 완료. `src/lib/aidictLimits.ts` (+ 8 테스트). 하루 50회 / 4초 간격.
+- **Phase 5** (배포) — 진행 중. 모델 ID·상한 확정, `PRODUCT.md` 원칙 3 각주 추가 완료. Vercel 배포 후 실사용 확인 남음.
+
+전체 96 테스트 통과, `tsc --noEmit` 통과, `npm run build` 통과.
+
+### 코드 리뷰 반영 (2026-08-29)
+
+- Gemini `503`(모델 과부하)도 `429`와 동일하게 `quota`로 매핑 (`interpretGeminiResult`).
+- 연속 조회 4초 간격을 `localStorage`(`vocabgame_aidict_last_v1`)에 저장 → 화면을 나갔다 와도 유지 (`markLookup` / `lastLookupAt`, `AiDictScreen`이 사용).
+- 단어 4개 미만 단어장은 `ListScreen`에서 플레이 버튼 대신 "N개 더 필요" 안내 (`list_too_few`).
+- Gemini 호출(15s)·`/api/define` 호출(20s)에 `AbortController` 타임아웃 추가. 클라이언트 타임아웃은 별도 문구(`aidict_err_timeout`).
