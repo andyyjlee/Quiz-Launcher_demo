@@ -68,6 +68,12 @@
   --btn-read-border: #0369A1;
   --btn-read-color: #075985;
   --btn-read-shadow: 0 2px 8px rgba(3,105,161,.18);
+  /* "Add words with AI" — one rung between New Game (#1D4ED8) and
+     Word Reader (#E0F2FE): the solid mid-tone of the two. */
+  --btn-read-ai-bg: #9DB9F0;
+  --btn-read-ai-border: #1E3A8A;
+  --btn-read-ai-color: #1E3A8A;
+  --btn-read-ai-shadow: 0 3px 12px rgba(37,99,235,.22);
 
   /* Button variants — read by .btn-neo, so no theme override can
      flatten primary / plain / danger into one colour again. */
@@ -138,6 +144,13 @@
   --btn-read-border:        #2E2C18;
   --btn-read-color:         #2E2C18;
   --btn-read-shadow:        4px 4px 0 #2E2C18;
+  /* "Add words with AI" — one rung between New Game (deep sage #4A5732)
+     and Word Reader (faded amber #B0A050): a muted olive that reads
+     clearly apart from the amber Word Reader while sitting between the two. */
+  --btn-read-ai-bg:         #7E8244;
+  --btn-read-ai-border:     #2E2C18;
+  --btn-read-ai-color:      #2E2C18;
+  --btn-read-ai-shadow:     4px 4px 0 #2E2C18;
 
   /* ── Button variants ── */
   --btn-primary-bg: #4A5732;  --btn-primary-fg: #D4CF9C;  --btn-primary-bd: #2E2C18;
@@ -636,7 +649,8 @@ input, textarea { caret-color: var(--focus-ring); }
   from { left: -70%; }
   to   { left: 120%; }
 }
-.btn-start::after {
+.btn-start::after,
+.btn-read-ai::after {
   content: '';
   position: absolute;
   top: 0; bottom: 0;
@@ -646,7 +660,8 @@ input, textarea { caret-color: var(--focus-ring); }
   transform: skewX(-15deg);
   pointer-events: none;
 }
-.btn-start:hover::after {
+.btn-start:hover::after,
+.btn-read-ai:hover::after {
   animation: landing-shine 0.55s ease forwards;
 }
 
@@ -655,10 +670,12 @@ input, textarea { caret-color: var(--focus-ring); }
   20%      { transform: rotate(-1.5deg) scale(1.02); }
   60%      { transform: rotate(1.5deg) scale(1.02); }
 }
-[data-theme="vintage"] .btn-start:hover {
+[data-theme="vintage"] .btn-start:hover,
+[data-theme="vintage"] .btn-read-ai:hover {
   animation: landing-wobble 0.35s ease;
 }
-[data-theme="vintage"] .btn-start::after {
+[data-theme="vintage"] .btn-start::after,
+[data-theme="vintage"] .btn-read-ai::after {
   display: none;
 }
 
@@ -689,9 +706,16 @@ input, textarea { caret-color: var(--focus-ring); }
   transform: translate(4px, 4px);
 }
 
-/* "Add words with AI" — same shape as .btn-read, just a touch darker. */
+/* "Add words with AI" — same shape as .btn-read, but a solid mid-tone
+   between New Game and Word Reader, and it carries the same shine /
+   wobble animation as .btn-start. */
 .btn-read-ai {
-  background: color-mix(in srgb, var(--btn-read-bg), #000 8%);
+  background: var(--btn-read-ai-bg);
+  border-color: var(--btn-read-ai-border);
+  color: var(--btn-read-ai-color);
+  box-shadow: var(--btn-read-ai-shadow);
+  position: relative;
+  overflow: hidden;
 }
 
 .landing-secondary-row {
@@ -1043,8 +1067,10 @@ input, textarea { caret-color: var(--focus-ring); }
   .animate-shakeGameOver {
     animation: none !important;
   }
-  .btn-start::after { display: none !important; }
-  [data-theme="vintage"] .btn-start:hover { animation: none !important; }
+  .btn-start::after,
+  .btn-read-ai::after { display: none !important; }
+  [data-theme="vintage"] .btn-start:hover,
+  [data-theme="vintage"] .btn-read-ai:hover { animation: none !important; }
   .landing-settings-btn:hover { transform: none !important; }
   .ring-fill { transition: none !important; }
 }
