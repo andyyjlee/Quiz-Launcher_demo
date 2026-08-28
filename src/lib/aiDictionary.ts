@@ -1,4 +1,19 @@
-import { wordLanguageLabel } from '../utils/wordLanguages'
+// English names for the built-in word-language codes. Kept local (rather than
+// reusing the UI i18n strings) so this module has no imports: it is bundled into
+// the /api/define serverless function, where every extra relative import is a
+// path-resolution risk. An unknown free-text code is passed through unchanged.
+const WORD_LANGUAGE_NAMES: Record<string, string> = {
+  ja: 'Japanese',
+  de: 'German',
+  en: 'English',
+  fr: 'French',
+  es: 'Spanish',
+  zh: 'Chinese',
+}
+
+function wordLanguageName(code: string): string {
+  return WORD_LANGUAGE_NAMES[code] ?? code
+}
 
 // The default is overridable per-deployment via the GEMINI_MODEL env var, so the
 // current free-tier model can be swapped without a code change. Confirm the live
@@ -51,7 +66,7 @@ function uiLanguageName(uiLang: UiLang): string {
  * prompt; this is the whole template, with the two language slots filled in.
  */
 export function buildRequestPayload(input: DefineInput) {
-  const wordLanguage = wordLanguageLabel(input.wordLang, 'en')
+  const wordLanguage = wordLanguageName(input.wordLang)
   const uiLanguage = uiLanguageName(input.uiLang)
   const system = SYSTEM_INSTRUCTION_TEMPLATE
     .replace(/\{WORD_LANGUAGE\}/g, wordLanguage)

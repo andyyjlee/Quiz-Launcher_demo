@@ -1,4 +1,4 @@
-import { handleDefineRequest } from '../src/lib/aiDictionary'
+import { handleDefineRequest } from '../src/lib/aiDictionary.js'
 
 // Vercel serverless function. The browser never talks to Gemini directly; it
 // POSTs { word, wordLang, uiLang } here, and the API key lives only in this
