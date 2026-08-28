@@ -217,5 +217,21 @@ export async function handleDefineRequest(deps: DefineDeps): Promise<DefineResul
   }
 
   const text = await resp.text()
+  // TEMP DIAGNOSTIC — remove after debugging /api/define
+  console.error('[define] generateContent', resp.status, 'model=', model, 'body[:300]=', text.slice(0, 300))
+  if (resp.status !== 200) {
+    try {
+      const listResp = await deps.fetchImpl(`${GEMINI_ENDPOINT.replace(/\/models$/, '')}/models`, {
+        headers: { 'x-goog-api-key': deps.apiKey },
+      })
+      const listText = await listResp.text()
+      const names = (JSON.parse(listText).models ?? [])
+        .map((m: any) => m.name)
+        .filter((n: string) => /flash|lite|pro/.test(n))
+      console.error('[define] ListModels', listResp.status, 'usable=', JSON.stringify(names))
+    } catch (e) {
+      console.error('[define] ListModels failed:', (e as Error)?.message)
+    }
+  }
   return interpretGeminiResult(resp.status, text)
 }
