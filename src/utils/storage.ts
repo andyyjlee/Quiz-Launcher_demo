@@ -47,6 +47,52 @@ export function loadAllWordLists(): WordList[] {
   return [getBuiltinList(), ...loadCustomWordLists()]
 }
 
+// AI dictionary: create a fresh custom list seeded with one word.
+// The 4-word minimum is an upload-flow rule only; a dictionary list grows
+// one lookup at a time, so it is not enforced here.
+export function createAiWordList(name: string, language: string, first: Word): WordList {
+  const list: WordList = {
+    id: 'wl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+    name,
+    builtin: false,
+    hasCategories: false,
+    createdAt: new Date().toISOString(),
+    language,
+    words: [first],
+  }
+  const custom = loadCustomWordLists()
+  custom.push(list)
+  saveCustomWordLists(custom)
+  return list
+}
+
+export type AddWordOutcome = 'added' | 'overwritten' | 'duplicate'
+
+// AI dictionary: append one word to an existing custom list, keyed by `word`.
+// Returns 'duplicate' (and writes nothing) when the word is already present
+// and `overwrite` is false. The built-in list is code-defined and cannot be
+// a target.
+export function addWordToList(
+  listId: string,
+  word: Word,
+  opts: { overwrite: boolean },
+): AddWordOutcome {
+  if (listId === BUILTIN_LIST_ID) throw new Error('cannot modify the built-in list')
+  const custom = loadCustomWordLists()
+  const list = custom.find(l => l.id === listId)
+  if (!list) throw new Error('word list not found: ' + listId)
+  const idx = list.words.findIndex(w => w.word === word.word)
+  if (idx >= 0) {
+    if (!opts.overwrite) return 'duplicate'
+    list.words[idx] = word
+    saveCustomWordLists(custom)
+    return 'overwritten'
+  }
+  list.words.push(word)
+  saveCustomWordLists(custom)
+  return 'added'
+}
+
 // Progress
 function loadAllProgress(): Record<string, Progress> {
   try { return JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? 'null') || {} }

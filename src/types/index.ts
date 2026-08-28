@@ -6,6 +6,7 @@ export interface Word {
   meaning: string
   meaningEn?: string
   cat?: Cat
+  pos?: string
   ex?: string
   exKo?: string
 }
