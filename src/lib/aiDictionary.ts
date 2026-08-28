@@ -205,7 +205,9 @@ export async function handleDefineRequest(deps: DefineDeps): Promise<DefineResul
       body: JSON.stringify(payload),
       signal: controller.signal,
     })
-  } catch {
+  } catch (err) {
+    // TEMP DIAGNOSTIC — remove after debugging /api/define 500s
+    console.error('[define] fetch to Gemini threw:', (err as Error)?.name, (err as Error)?.message)
     // Includes the abort on timeout: from the caller's side a stalled call and
     // a dropped connection are the same "no usable answer".
     return BAD_RESPONSE
@@ -214,5 +216,7 @@ export async function handleDefineRequest(deps: DefineDeps): Promise<DefineResul
   }
 
   const text = await resp.text()
+  // TEMP DIAGNOSTIC — remove after debugging /api/define 500s
+  console.error('[define] gemini status:', resp.status, 'model:', model, 'keyLen:', deps.apiKey?.length, 'body[:400]:', text.slice(0, 400))
   return interpretGeminiResult(resp.status, text)
 }
