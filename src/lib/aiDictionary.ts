@@ -18,7 +18,9 @@ function wordLanguageName(code: string): string {
 // The default is overridable per-deployment via the GEMINI_MODEL env var, so the
 // current free-tier model can be swapped without a code change. Confirm the live
 // id at https://aistudio.google.com/ before first deploy.
-export const DEFAULT_MODEL = 'gemini-2.5-flash-lite'
+// 2026-08: gemini-2.5-flash-lite was retired for new users (Gemini returns 404
+// "no longer available to new users"); 3.5-flash-lite is its replacement.
+export const DEFAULT_MODEL = 'gemini-3.5-flash-lite'
 
 export const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models'
 
@@ -113,9 +115,10 @@ export function interpretGeminiResult(httpStatus: number, rawText: string): Defi
   // so the user sees the same "too many requests" message rather than a
   // confusing "couldn't read the response".
   if (httpStatus === 429 || httpStatus === 503) return { status: 429, body: { reason: 'quota' } }
-  // 400/403 from Gemini means the key is missing, invalid, or blocked: our
+  // 400/403 from Gemini means the key is missing, invalid, or blocked; 404 means
+  // the configured model id does not exist (e.g. retired). All are our
   // configuration problem, not the user's and not a rate limit.
-  if (httpStatus === 400 || httpStatus === 403) {
+  if (httpStatus === 400 || httpStatus === 403 || httpStatus === 404) {
     return { status: 500, body: { reason: 'server_misconfigured' } }
   }
   if (httpStatus !== 200) return BAD_RESPONSE
@@ -205,9 +208,7 @@ export async function handleDefineRequest(deps: DefineDeps): Promise<DefineResul
       body: JSON.stringify(payload),
       signal: controller.signal,
     })
-  } catch (err) {
-    // TEMP DIAGNOSTIC — remove after debugging /api/define 500s
-    console.error('[define] fetch to Gemini threw:', (err as Error)?.name, (err as Error)?.message)
+  } catch {
     // Includes the abort on timeout: from the caller's side a stalled call and
     // a dropped connection are the same "no usable answer".
     return BAD_RESPONSE
@@ -216,7 +217,5 @@ export async function handleDefineRequest(deps: DefineDeps): Promise<DefineResul
   }
 
   const text = await resp.text()
-  // TEMP DIAGNOSTIC — remove after debugging /api/define 500s
-  console.error('[define] gemini status:', resp.status, 'model:', model, 'keyLen:', deps.apiKey?.length, 'body[:400]:', text.slice(0, 400))
   return interpretGeminiResult(resp.status, text)
 }

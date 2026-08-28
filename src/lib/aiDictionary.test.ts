@@ -84,9 +84,10 @@ describe('interpretGeminiResult', () => {
     expect(interpretGeminiResult(503, '')).toEqual({ status: 429, body: { reason: 'quota' } })
   })
 
-  it('maps HTTP 400/403 to server_misconfigured', () => {
+  it('maps HTTP 400/403/404 to server_misconfigured', () => {
     expect(interpretGeminiResult(400, '')).toEqual({ status: 500, body: { reason: 'server_misconfigured' } })
     expect(interpretGeminiResult(403, '')).toEqual({ status: 500, body: { reason: 'server_misconfigured' } })
+    expect(interpretGeminiResult(404, '')).toEqual({ status: 500, body: { reason: 'server_misconfigured' } })
   })
 
   it('maps other non-200 statuses to bad_response', () => {
