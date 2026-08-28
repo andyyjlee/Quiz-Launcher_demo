@@ -689,6 +689,11 @@ input, textarea { caret-color: var(--focus-ring); }
   transform: translate(4px, 4px);
 }
 
+/* "Add words with AI" — same shape as .btn-read, just a touch darker. */
+.btn-read-ai {
+  background: color-mix(in srgb, var(--btn-read-bg), #000 8%);
+}
+
 .landing-secondary-row {
   display: flex;
   gap: 8px;

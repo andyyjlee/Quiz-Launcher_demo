@@ -18,7 +18,7 @@ type Settings = {
   infiniteLivesEnabled: boolean
 }
 const DEFAULT_SETTINGS: Settings = {
-  lang: 'ko', muted: false, theme: 'vintage', timeLimitEnabled: true, infiniteLivesEnabled: false,
+  lang: 'ko', muted: false, theme: 'clean', timeLimitEnabled: true, infiniteLivesEnabled: false,
 }
 export function loadSettings(): Settings {
   try {

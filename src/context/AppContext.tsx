@@ -49,7 +49,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [timeLimitEnabled, setTimeLimitEnabledState] = useState(initial.timeLimitEnabled ?? true)
   const [infiniteLivesEnabled, setInfiniteLivesEnabledState] = useState(initial.infiniteLivesEnabled ?? false)
   const [muted, setMutedState] = useState<boolean>(initial.muted ?? false)
-  const [theme, setThemeState] = useState<'vintage' | 'clean'>(initial.theme ?? 'vintage')
+  const [theme, setThemeState] = useState<'vintage' | 'clean'>(initial.theme ?? 'clean')
   const [gameResult, setGameResult] = useState<GameResult | null>(null)
 
   function setLang(l: Lang) {

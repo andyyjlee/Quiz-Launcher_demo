@@ -83,16 +83,16 @@ export default function LandingScreen() {
         <span>{t('nav_new_game', lang)}</span>
       </button>
 
+      {/* AI Dictionary — add words with AI */}
+      <button className="btn-read btn-read-ai" onClick={() => setScreen('aidict')}>
+        <IconSparkle size={16} />
+        <span>{t('nav_ai_dict', lang)}</span>
+      </button>
+
       {/* Word Reader */}
       <button className="btn-read" onClick={() => setScreen('wordreader')}>
         <IconBook size={16} />
         <span>{t('nav_word_reader', lang)}</span>
-      </button>
-
-      {/* AI Dictionary */}
-      <button className="btn-read" onClick={() => setScreen('aidict')}>
-        <IconSparkle size={16} />
-        <span>{t('nav_ai_dict', lang)}</span>
       </button>
 
       {/* Secondary: Review + Scores */}
