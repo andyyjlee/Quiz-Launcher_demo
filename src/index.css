@@ -558,8 +558,12 @@ input, textarea { caret-color: var(--focus-ring); }
   display: flex;
   flex-direction: column;
   padding: 0;
-  /* .result-scroll owns the edge-bleed here, not .card-body. */
+  /* .result-scroll owns the scroll region and the edge-bleed here, not
+     .card-body. Leaving .card-body a scroll container makes it sprout a
+     phantom horizontal scrollbar off .result-scroll's -14px bleed. */
   margin-right: 0;
+  overflow: visible;
+  scrollbar-gutter: auto;
   background-image: none;
 }
 .result-scroll {
@@ -569,6 +573,9 @@ input, textarea { caret-color: var(--focus-ring); }
      the region can never grow into the buttons. */
   max-height: calc(100dvh - 190px);
   overflow-y: auto;
+  /* Vertical readout only — never scrolls sideways. Without this the inner
+     .result-wrong__list -14px bleed pushes a phantom horizontal bar here. */
+  overflow-x: hidden;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
   /* Bleed the track deep into the card's right padding, then re-inset
@@ -672,17 +679,20 @@ input, textarea { caret-color: var(--focus-ring); }
 .result-wrong__list {
   max-height: clamp(76px, 19vh, 150px);
   overflow-y: auto;
+  /* Only surfaces when a row genuinely can't wrap (see overflow-wrap
+     below, which makes that near-impossible); styled hair-thin at
+     .result-wrong__list::-webkit-scrollbar:horizontal. */
+  overflow-x: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
-  /* Same edge-bleed so this inner scrollbar rides close to the card edge. */
-  margin-right: -14px;
-  padding-right: 14px;
   border-top: 2px solid var(--border-soft);
 }
 .result-wrong__row {
   font-size: 0.8rem;
   padding: 5px 0;
   border-bottom: 1px solid var(--border-soft);
+  /* Long unbreakable tokens wrap instead of forcing a horizontal scrollbar. */
+  overflow-wrap: anywhere;
 }
 .result-wrong__row b { color: var(--color-ink); }
 .result-wrong__ex {
@@ -694,6 +704,15 @@ input, textarea { caret-color: var(--focus-ring); }
 }
 .result-wrong__ex-src { display: block; color: var(--color-ink); }
 .result-wrong__ex-trans { display: block; color: var(--ink-muted); }
+
+/* If a horizontal scrollbar ever does appear on the missed-words list,
+   keep it hair-thin and barely-there — the global 9px/--border-strong bar
+   reads as a fat divider under the last example on mobile. Vertical bar
+   (width) is left at the global size. */
+.result-wrong__list::-webkit-scrollbar:horizontal { height: 2px; }
+.result-wrong__list::-webkit-scrollbar-thumb:horizontal {
+  background: color-mix(in srgb, var(--border-strong) 28%, transparent);
+}
 
 @media (prefers-reduced-motion: reduce) {
   .result-stats__bar > div { transition: none !important; }
