@@ -192,6 +192,11 @@
     min-height: 100dvh;
     padding: 20px 12px;
   }
+  /* Phones: near-edge-to-edge so the card can use the full width, and a
+     shorter vertical inset so a raised keyboard has more room. */
+  @media (max-width: 639px) {
+    #root { padding: 10px 8px; }
+  }
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -201,7 +206,9 @@
 
 @layer components {
   .card {
-    @apply rounded-[14px] p-[22px_24px] relative border-[3px];
+    /* Mobile: tighter padding so more fits above the fold. ≥sm keeps the
+       original roomier inset. */
+    @apply rounded-[14px] p-4 sm:p-[22px_24px] relative border-[3px];
     background: var(--surface);
     border-color: var(--border-strong);
     box-shadow: var(--shadow-lg);
@@ -461,6 +468,42 @@ input:focus-visible {
   /* Scroll affordance: the fade only paints while content is clipped. */
   background-image: linear-gradient(to top, var(--surface), transparent 42px);
   background-attachment: local;
+}
+
+/* ── Flex card: scrolling body + pinned footer ──────────────────────
+   The card is bounded to the dynamic viewport (100dvh follows the
+   visible area, so a raised mobile keyboard shrinks it instead of
+   squashing the layout). `.card-body` takes the slack and scrolls;
+   `.card-footer` never shrinks, so action buttons stay on screen. */
+.card-flex {
+  display: flex;
+  flex-direction: column;
+  max-height: min(90vh, calc(100dvh - 56px));
+}
+/* Phones: take essentially the whole dynamic viewport. 100dvh already
+   tracks the keyboard, so the body scrolls and the footer stays put. */
+@media (max-width: 639px) {
+  .card-flex { max-height: calc(100dvh - 24px); }
+}
+.card-body {
+  /* 0-basis so the body only takes the height its content needs: a short
+     form (AI Dictionary, Upload with no file yet) keeps the pinned footer
+     directly beneath the last field instead of stranding it at the bottom
+     of a near-full-height card. `shrink: 1` + `min-height: 0` still let it
+     collapse and scroll when the viewport is short or the keyboard is up. */
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Same bottom fade as .card-scroll — only visible while clipped. */
+  background-image: linear-gradient(to top, var(--surface), transparent 42px);
+  background-attachment: local;
+}
+.card-footer {
+  flex-shrink: 0;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 2px solid var(--border-soft);
 }
 
 /* Browser surfaces the design still owns. */
@@ -922,6 +965,10 @@ input, textarea { caret-color: var(--focus-ring); }
   overflow-y: auto;
   margin: 0 -4px;
   padding: 0 4px;
+}
+/* Phones: the toolbar above is shorter here, so give the list more room. */
+@media (max-width: 639px) {
+  .word-reader-scroll { max-height: calc(100dvh - 180px); }
 }
 .word-reader-row {
   display: flex;

@@ -35,13 +35,13 @@ export default function StartScreen() {
   }
 
   return (
-    <Card>
+    <Card footer={<Button onClick={handleStart}>{t('start_btn', lang)}</Button>}>
       <BackButton onClick={() => setScreen('list')} label={t('back', lang)} />
       <h1 className="font-black text-[1.35rem] mb-1 tracking-tight">{listName}</h1>
       <p className="text-[0.86rem] leading-snug mb-4" style={{ color: 'var(--ink-muted)' }}>{t('start_subtitle', lang)}</p>
 
       {currentList.hasCategories && (
-        <div className="flex gap-2 mb-[14px] flex-wrap">
+        <div className="grid grid-cols-3 gap-2 mb-5">
           {cats.map(cat => {
             const count = cat === 'all'
               ? currentList.words.length
@@ -55,8 +55,8 @@ export default function StartScreen() {
         </div>
       )}
 
-      <div className="text-[0.8rem] font-bold mb-[6px]">{t('timelimit_label', lang)}</div>
-      <div className="flex gap-2 mb-3">
+      <div className="text-[0.8rem] font-bold mb-2">{t('timelimit_label', lang)}</div>
+      <div className="flex gap-2">
         <ModeButton active={timeLimitEnabled} onClick={() => setTimeLimitEnabled(true)}>
           {t('timelimit_on', lang)}
         </ModeButton>
@@ -65,8 +65,8 @@ export default function StartScreen() {
         </ModeButton>
       </div>
 
-      <div className="text-[0.8rem] font-bold mb-[6px]">{t('infinite_lives_label', lang)}</div>
-      <div className="flex gap-2 mb-1">
+      <div className="text-[0.8rem] font-bold mt-5 mb-2">{t('infinite_lives_label', lang)}</div>
+      <div className="flex gap-2">
         <ModeButton active={infiniteLivesEnabled} onClick={() => setInfiniteLivesEnabled(true)}>
           {t('infinite_lives_on', lang)}
         </ModeButton>
@@ -75,13 +75,12 @@ export default function StartScreen() {
         </ModeButton>
       </div>
       {infiniteLivesEnabled && (
-        <p className="text-[0.75rem] text-danger font-semibold mb-4">
+        <p className="text-[0.75rem] text-danger font-semibold mt-2">
           ⚠ {t('infinite_lives_warning', lang)}
         </p>
       )}
-      {!infiniteLivesEnabled && <div className="mb-4" />}
 
-      <div className="mb-4 text-[0.85rem] leading-relaxed" style={{ color: 'var(--ink-muted)' }}>
+      <div className="text-[0.85rem] leading-relaxed mt-5" style={{ color: 'var(--ink-muted)' }}>
         {progress.plays === 0 ? (
           t('best_stats_none', lang)
         ) : (
@@ -91,8 +90,6 @@ export default function StartScreen() {
           </>
         )}
       </div>
-
-      <Button onClick={handleStart}>{t('start_btn', lang)}</Button>
     </Card>
   )
 }

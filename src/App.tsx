@@ -16,13 +16,21 @@ function AppInner() {
   const { screen, theme, lang } = useApp()
   useEffect(() => {
     document.documentElement.dataset.theme = theme
+    // Match the mobile browser chrome to the active theme's page background.
+    // Collapsing the media-scoped tags to one keeps the toggle authoritative
+    // over the OS `prefers-color-scheme` default.
+    const bg = theme === 'vintage' ? '#000000' : '#E8EEF7'
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
+      m.removeAttribute('media')
+      m.setAttribute('content', bg)
+    })
   }, [theme])
   useEffect(() => {
     document.documentElement.lang = lang
   }, [lang])
   return (
     <>
-      <div className="w-full max-w-[440px] relative" id="stage">
+      <div className="w-full max-w-full sm:max-w-[440px] relative" id="stage">
         {screen === 'landing'     && <LandingScreen />}
         {screen === 'settings'    && <SettingsScreen />}
         {screen === 'list'        && <ListScreen />}
@@ -34,9 +42,11 @@ function AppInner() {
         {screen === 'result'      && <ResultScreen />}
         {screen === 'wordreader'  && <WordReaderScreen />}
       </div>
-      <p className="mt-4 text-[0.6rem] select-none tracking-wide" style={{ color: 'var(--footer-text)' }}>
-        Created by YJ Lee
-      </p>
+      {screen === 'settings' && (
+        <p className="mt-4 text-[0.6rem] select-none tracking-wide" style={{ color: 'var(--footer-text)' }}>
+          Created by YJ Lee
+        </p>
+      )}
     </>
   )
 }

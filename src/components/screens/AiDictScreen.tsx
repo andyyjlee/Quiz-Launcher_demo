@@ -160,8 +160,26 @@ export default function AiDictScreen() {
   const inputClass =
     'w-full px-[10px] py-[10px] border-[3px] border-ink rounded-[8px] font-sans text-[0.9rem] box-border'
 
+  const footer = (
+    <>
+      <Button disabled={!canLookup} onClick={doLookup}>
+        {phase === 'loading'
+          ? t('aidict_loading', lang)
+          : cooldown
+            ? t('aidict_quota_cooldown', lang)
+            : t('aidict_lookup_btn', lang)}
+      </Button>
+
+      <p className="text-[0.76rem] mt-2" style={{ color: outOfQuota ? 'var(--color-danger)' : 'var(--ink-muted)' }}>
+        {outOfQuota
+          ? t('aidict_quota_daily_none', lang)
+          : t('aidict_quota_daily_left', lang).replace('{n}', String(dailyLeft))}
+      </p>
+    </>
+  )
+
   return (
-    <Card scrollable>
+    <Card footer={footer}>
       <BackButton onClick={() => setScreen('landing')} label={t('back', lang)} />
       <h1 className="font-black text-[1.35rem] mb-1 tracking-tight">{t('aidict_title', lang)}</h1>
       <p className="text-[0.86rem] leading-snug mb-4" style={{ color: 'var(--ink-muted)' }}>
@@ -198,20 +216,6 @@ export default function AiDictScreen() {
           className={`${inputClass} mb-3`}
         />
       )}
-
-      <Button disabled={!canLookup} onClick={doLookup} className="mt-1">
-        {phase === 'loading'
-          ? t('aidict_loading', lang)
-          : cooldown
-            ? t('aidict_quota_cooldown', lang)
-            : t('aidict_lookup_btn', lang)}
-      </Button>
-
-      <p className="text-[0.76rem] mt-2" style={{ color: outOfQuota ? 'var(--color-danger)' : 'var(--ink-muted)' }}>
-        {outOfQuota
-          ? t('aidict_quota_daily_none', lang)
-          : t('aidict_quota_daily_left', lang).replace('{n}', String(dailyLeft))}
-      </p>
 
       {phase === 'error' && (
         <div

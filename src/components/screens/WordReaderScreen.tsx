@@ -21,6 +21,11 @@ export default function WordReaderScreen() {
 
   const allLists = loadAllWordLists()
 
+  // The built-in list has name === null; List and Start screens show it by its
+  // i18n title, so match that here instead of falling through to "Untitled".
+  const listLabel = (list: WordList) =>
+    list.builtin ? t('builtin_list_name', lang) : (list.name ?? t('untitled_list', lang))
+
   // useMemo must run unconditionally on every render (Rules of Hooks), so it
   // sits above the early return below and guards for a null selectedList itself.
   const orderedWords = useMemo(() => {
@@ -32,7 +37,7 @@ export default function WordReaderScreen() {
 
   if (!selectedList) {
     return (
-      <Card>
+      <Card scrollable>
         <BackButton
           onClick={() => setScreen('landing')}
           label={t('back', lang)}
@@ -42,7 +47,7 @@ export default function WordReaderScreen() {
         </h1>
         <div className="word-reader-list-items">
           {allLists.map(list => {
-            const name = list.name ?? t('untitled_list', lang)
+            const name = listLabel(list)
             return (
               <button
                 key={list.id}
@@ -70,7 +75,7 @@ export default function WordReaderScreen() {
     )
   }
 
-  const displayName = selectedList.name ?? t('untitled_list', lang)
+  const displayName = listLabel(selectedList)
   const listId = selectedList.id
 
   function toggleKnown(word: string) {

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="vintage">
+<html lang="ko" data-theme="clean">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -8,7 +8,11 @@
       name="description"
       content="외국어 단어 암기를 게임으로. 목숨 3개, 콤보, 피버타임 — 내 단어장을 올려서 바로 플레이하세요."
     />
-    <meta name="theme-color" content="#C8C390" />
+    <!-- Address/status-bar tint. These match the first paint by OS preference;
+         AppInner then rewrites them to track the in-app theme toggle. -->
+    <meta name="theme-color" content="#E8EEF7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#E8EEF7" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Quiz Launcher" />
     <meta

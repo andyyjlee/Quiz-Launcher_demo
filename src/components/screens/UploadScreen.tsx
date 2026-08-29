@@ -84,8 +84,26 @@ export default function UploadScreen() {
     setScreen('start')
   }
 
+  const footer = (
+    <>
+      <Button
+        disabled={parsedWords.length < 4}
+        onClick={handleSave}
+        aria-describedby={parsedWords.length < 4 ? 'save-hint' : undefined}
+      >
+        {t('upload_save_btn', lang)}
+      </Button>
+      {/* The button used to look fully live while doing nothing. */}
+      {parsedWords.length < 4 && (
+        <p id="save-hint" className="text-[0.78rem] mt-2" style={{ color: 'var(--ink-muted)' }}>
+          {t('upload_save_hint', lang)}
+        </p>
+      )}
+    </>
+  )
+
   return (
-    <Card scrollable>
+    <Card footer={footer}>
       <BackButton onClick={() => setScreen('list')} label={t('back', lang)} />
       <h1 className="font-black text-[1.35rem] mb-1 tracking-tight">{t('upload_title', lang)}</h1>
       <p className="text-[0.86rem] leading-snug mb-4" style={{ color: 'var(--ink-muted)' }}>{t('upload_desc', lang)}</p>
@@ -226,19 +244,6 @@ export default function UploadScreen() {
         </table>
       )}
 
-      <Button
-        disabled={parsedWords.length < 4}
-        onClick={handleSave}
-        aria-describedby={parsedWords.length < 4 ? 'save-hint' : undefined}
-      >
-        {t('upload_save_btn', lang)}
-      </Button>
-      {/* The button used to look fully live while doing nothing. */}
-      {parsedWords.length < 4 && (
-        <p id="save-hint" className="text-[0.78rem] mt-2" style={{ color: 'var(--ink-muted)' }}>
-          {t('upload_save_hint', lang)}
-        </p>
-      )}
     </Card>
   )
 }

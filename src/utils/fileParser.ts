@@ -1,6 +1,9 @@
-import Papa from 'papaparse'
-import * as XLSX from 'xlsx'
 import type { Word } from '../types'
+
+// papaparse (CSV) and xlsx (SheetJS) together weigh ~120 kB gzip. The game
+// boots on the bundled word list and most players never upload a file, so
+// these are pulled in only when parseFile() actually hits that branch —
+// same lazy treatment as mammoth (docx) and pdfjs (pdf) below.
 
 export function scriptScore(s: string): { ja: number; ko: number; kanji: number } {
   const chars = Array.from(s).filter(c => !/\s/.test(c))
@@ -217,12 +220,14 @@ export async function parseFile(file: File): Promise<string[][]> {
   const ext = file.name.split('.').pop()?.toLowerCase() ?? ''
 
   if (ext === 'csv') {
+    const { default: Papa } = await import('papaparse')
     const text = await file.text()
     const result = Papa.parse<string[]>(text, { skipEmptyLines: true })
     return result.data
   }
 
   if (ext === 'xlsx' || ext === 'xls') {
+    const XLSX = await import('xlsx')
     const buf = await file.arrayBuffer()
     const wb = XLSX.read(buf, { type: 'array' })
     const sheet = wb.Sheets[wb.SheetNames[0]]

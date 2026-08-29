@@ -40,8 +40,28 @@ export default function ResultScreen() {
     { label: t('result_plays', lang),      value: `${progress.plays}${t('result_plays_suffix', lang)}` },
   ]
 
+  const footer = (
+    <>
+      {/* 재도전 버튼 2종 — 항상 노출되는 고정 영역 */}
+      {/* Both labels share one size so neither wraps in the split row at
+          ~320px ("즉시 재도전 ▶" / "Play Again ▶" overflow at .btn-neo's
+          base 1rem). */}
+      <div className="flex gap-2 mb-2">
+        <Button className="flex-1 !text-[0.85rem]" onClick={() => setScreen('game')}>
+          {t('result_retry_quick', lang)}
+        </Button>
+        <Button variant="plain" className="flex-1 !text-[0.85rem]" onClick={() => setScreen('start')}>
+          {t('result_retry_settings', lang)}
+        </Button>
+      </div>
+      <Button variant="plain" onClick={() => setScreen('landing')}>
+        {t('home', lang)}
+      </Button>
+    </>
+  )
+
   return (
-    <Card scrollable>
+    <Card footer={footer}>
       {/* 신기록 축하 배너 */}
       {showCelebration && (
         <div
@@ -155,18 +175,6 @@ export default function ResultScreen() {
         </div>
       )}
 
-      {/* 재도전 버튼 2종 */}
-      <div className="flex gap-2 mt-[14px] mb-[8px]">
-        <Button className="flex-1" onClick={() => setScreen('game')}>
-          {t('result_retry_quick', lang)}
-        </Button>
-        <Button variant="plain" className="flex-1 !text-[0.85rem]" onClick={() => setScreen('start')}>
-          {t('result_retry_settings', lang)}
-        </Button>
-      </div>
-      <Button variant="plain" onClick={() => setScreen('landing')}>
-        {t('home', lang)}
-      </Button>
     </Card>
   )
 }

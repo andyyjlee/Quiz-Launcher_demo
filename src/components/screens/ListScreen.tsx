@@ -104,7 +104,14 @@ export default function ListScreen() {
         </div>
       )}
 
-      <Card scrollable key={version}>
+      <Card
+        key={version}
+        footer={
+          <button className="btn-read" onClick={() => setScreen('upload')}>
+            {t('list_add_btn', lang)}
+          </button>
+        }
+      >
         <BackButton onClick={() => setScreen('landing')} label={t('back', lang)} />
 
         {/* 헤더: 제목 + 관리 토글 */}
@@ -218,9 +225,6 @@ export default function ListScreen() {
           </div>
         ))}
 
-        <button className="btn-read mt-1" onClick={() => setScreen('upload')}>
-          {t('list_add_btn', lang)}
-        </button>
       </Card>
     </>
   )
