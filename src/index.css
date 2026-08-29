@@ -468,9 +468,16 @@ input:focus-visible {
   /* Reserve the scrollbar's track so the 9px bar (see *::-webkit-scrollbar
      below) never paints over the right edge of the text. */
   scrollbar-gutter: stable;
+  /* The whole bordered card is the scroll box here, so the track can't be
+     bled past the border without skewing the card. Instead trim the right
+     padding so the scrollbar sits nearer the card edge. */
+  padding-right: 9px;
   /* Scroll affordance: the fade only paints while content is clipped. */
   background-image: linear-gradient(to top, var(--surface), transparent 42px);
   background-attachment: local;
+}
+@media (min-width: 640px) {
+  .card-scroll { padding-right: 12px; }
 }
 
 /* ── Flex card: scrolling body + pinned footer ──────────────────────
@@ -500,9 +507,17 @@ input:focus-visible {
   overscroll-behavior: contain;
   /* Keep the scrollbar in its own gutter instead of over the text. */
   scrollbar-gutter: stable;
+  /* Bleed the track into the card's right padding so the scrollbar rides
+     close to the card edge; content is re-inset the same amount and stays
+     aligned with the pinned footer. */
+  margin-right: -13px;
+  padding-right: 13px;
   /* Same bottom fade as .card-scroll — only visible while clipped. */
   background-image: linear-gradient(to top, var(--surface), transparent 42px);
   background-attachment: local;
+}
+@media (min-width: 640px) {
+  .card-body { margin-right: -21px; padding-right: 21px; }
 }
 .card-footer {
   flex-shrink: 0;
@@ -543,6 +558,8 @@ input, textarea { caret-color: var(--focus-ring); }
   display: flex;
   flex-direction: column;
   padding: 0;
+  /* .result-scroll owns the edge-bleed here, not .card-body. */
+  margin-right: 0;
   background-image: none;
 }
 .result-scroll {
@@ -554,16 +571,16 @@ input, textarea { caret-color: var(--focus-ring); }
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
-  /* Bleed the track ~12px into the card's right padding, then re-inset
-     the content the same amount: the scrollbar clears the right-aligned
-     stat values while the text column stays put. */
-  margin-right: -12px;
-  padding-right: 12px;
+  /* Bleed the track deep into the card's right padding, then re-inset
+     the content the same amount: the scrollbar rides close to the card
+     edge (~2px gap) while the text column stays put. */
+  margin-right: -14px;
+  padding-right: 14px;
   background-image: linear-gradient(to top, var(--surface), transparent 42px);
   background-attachment: local;
 }
 @media (min-width: 640px) {
-  .result-scroll { max-height: calc(100dvh - 210px); margin-right: -18px; padding-right: 18px; }
+  .result-scroll { max-height: calc(100dvh - 210px); margin-right: -21px; padding-right: 21px; }
 }
 
 .result-title {
@@ -629,6 +646,9 @@ input, textarea { caret-color: var(--focus-ring); }
 }
 .result-stats__bar {
   margin-top: 6px;
+  /* Sits between the 정답률 row and 최고 콤보 row now, so it needs
+     breathing room on the underside too. */
+  margin-bottom: 10px;
   height: 5px;
   border-radius: 999px;
   overflow: hidden;
@@ -654,9 +674,9 @@ input, textarea { caret-color: var(--focus-ring); }
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
-  /* Same edge-bleed so this inner scrollbar clears the meanings too. */
-  margin-right: -12px;
-  padding-right: 12px;
+  /* Same edge-bleed so this inner scrollbar rides close to the card edge. */
+  margin-right: -14px;
+  padding-right: 14px;
   border-top: 2px solid var(--border-soft);
 }
 .result-wrong__row {
@@ -665,6 +685,15 @@ input, textarea { caret-color: var(--focus-ring); }
   border-bottom: 1px solid var(--border-soft);
 }
 .result-wrong__row b { color: var(--color-ink); }
+.result-wrong__ex {
+  margin-top: 3px;
+  padding-left: 8px;
+  border-left: 2px solid var(--border-soft);
+  font-size: 0.74rem;
+  line-height: 1.45;
+}
+.result-wrong__ex-src { display: block; color: var(--color-ink); }
+.result-wrong__ex-trans { display: block; color: var(--ink-muted); }
 
 @media (prefers-reduced-motion: reduce) {
   .result-stats__bar > div { transition: none !important; }
@@ -1111,8 +1140,13 @@ input, textarea { caret-color: var(--focus-ring); }
   max-height: min(68vh, calc(100dvh - 220px));
   overflow-y: auto;
   scrollbar-gutter: stable;
-  margin: 0 -4px;
-  padding: 0 4px;
+  /* Bleed the right edge deep into the card padding so the scrollbar rides
+     close to the card edge; content is re-inset the same amount. */
+  margin: 0 -13px 0 -4px;
+  padding: 0 13px 0 4px;
+}
+@media (min-width: 640px) {
+  .word-reader-scroll { margin-right: -21px; padding-right: 21px; }
 }
 /* Phones: the toolbar above is shorter here, so give the list more room. */
 @media (max-width: 639px) {

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { Fragment, useState, useEffect } from 'react'
 import { useApp } from '../../context/AppContext'
 import { t } from '../../i18n'
 import { getProgress } from '../../utils/storage'
@@ -91,20 +91,25 @@ export default function ResultScreen() {
 
         {/* Stats readout */}
         <div className="result-stats">
-          {statsRows.map(({ label, value }) => (
-            <div key={label} className="result-stats__cell">
-              <span>{label}</span>
-              <span className="result-stats__value">{value}</span>
-            </div>
+          {statsRows.map(({ label, value }, i) => (
+            <Fragment key={label}>
+              <div className="result-stats__cell">
+                <span>{label}</span>
+                <span className="result-stats__value">{value}</span>
+              </div>
+              {/* 정답률 게이지 — 정답률 행 바로 아래 */}
+              {i === 0 && (
+                <div className="result-stats__bar" aria-hidden="true">
+                  <div
+                    style={{
+                      transform: `scaleX(${Math.max(0, Math.min(100, accuracy)) / 100})`,
+                      transition: prefersReducedMotion ? 'none' : undefined,
+                    }}
+                  />
+                </div>
+              )}
+            </Fragment>
           ))}
-          <div className="result-stats__bar" aria-hidden="true">
-            <div
-              style={{
-                transform: `scaleX(${Math.max(0, Math.min(100, accuracy)) / 100})`,
-                transition: prefersReducedMotion ? 'none' : undefined,
-              }}
-            />
-          </div>
         </div>
 
         {/* 무한 목숨 모드 배지 */}
@@ -138,8 +143,16 @@ export default function ResultScreen() {
             <div className="result-wrong__list">
               {wrongLog.map((w, i) => (
                 <div key={i} className="result-wrong__row">
-                  <b>{w.word}</b>
-                  {w.reading ? ` (${w.reading})` : ''} — {getMeaning(w, lang)}
+                  <div>
+                    <b>{w.word}</b>
+                    {w.reading ? ` (${w.reading})` : ''} — {getMeaning(w, lang)}
+                  </div>
+                  {w.ex && (
+                    <div className="result-wrong__ex">
+                      <span className="result-wrong__ex-src">{w.ex}</span>
+                      {w.exKo && <span className="result-wrong__ex-trans">{w.exKo}</span>}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
