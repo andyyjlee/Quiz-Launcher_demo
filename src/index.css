@@ -529,6 +529,148 @@ input:focus-visible {
 input, textarea { caret-color: var(--focus-ring); }
 
 /* ═══════════════════════════════════════════════════════
+   RESULT / GAME OVER SCREEN
+   Budgeted so the score, stats and action buttons always
+   clear a 360x780 phone (Galaxy S23) with no page scroll.
+   Only a long "wrong words" list scrolls — inside its own
+   bounded box — and both scrollbars ride the panel edge
+   instead of the right-aligned numbers.
+════════════════════════════════════════════════════════ */
+
+/* The card body stops scrolling; .result-scroll owns the one scroll
+   region so its scrollbar can be pushed off the numbers. */
+.result-card > .card-body {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  background-image: none;
+}
+.result-scroll {
+  flex: 1;
+  min-height: 0;
+  /* Hard ceiling: viewport minus the card chrome + pinned footer, so
+     the region can never grow into the buttons. */
+  max-height: calc(100dvh - 190px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  /* Bleed the track ~12px into the card's right padding, then re-inset
+     the content the same amount: the scrollbar clears the right-aligned
+     stat values while the text column stays put. */
+  margin-right: -12px;
+  padding-right: 12px;
+  background-image: linear-gradient(to top, var(--surface), transparent 42px);
+  background-attachment: local;
+}
+@media (min-width: 640px) {
+  .result-scroll { max-height: calc(100dvh - 210px); margin-right: -18px; padding-right: 18px; }
+}
+
+.result-title {
+  font-weight: 900;
+  font-size: 1.15rem;
+  letter-spacing: -0.03em;
+  margin-bottom: 8px;
+}
+
+.result-highbanner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border: 3px solid var(--color-ink);
+  border-radius: 12px;
+  background: var(--color-accent);
+  color: var(--color-ink);
+  overflow: hidden;
+}
+
+.result-score {
+  text-align: center;
+  margin-bottom: 12px;
+  padding: 11px 8px;
+  border: 2px solid var(--preview-accent);
+  border-radius: 12px;
+  background: var(--preview-bg);
+}
+.result-score__label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 2px;
+}
+.result-score__value {
+  display: block;
+  font-weight: 900;
+  font-size: 2.5rem;
+  line-height: 1;
+  color: var(--landing-title-color);
+}
+
+.result-stats__cell {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 2px dashed var(--border-soft);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.result-stats__value {
+  color: var(--badge-val-color);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.result-stats__bar {
+  margin-top: 6px;
+  height: 5px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--ring-track);
+}
+.result-stats__bar > div {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ring-fill);
+  transform-origin: left;
+  transition: transform 0.6s ease;
+}
+
+.result-wrong { margin-top: 12px; }
+.result-wrong__title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.result-wrong__list {
+  max-height: clamp(76px, 19vh, 150px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  /* Same edge-bleed so this inner scrollbar clears the meanings too. */
+  margin-right: -12px;
+  padding-right: 12px;
+  border-top: 2px solid var(--border-soft);
+}
+.result-wrong__row {
+  font-size: 0.8rem;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+.result-wrong__row b { color: var(--color-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .result-stats__bar > div { transition: none !important; }
+}
+
+/* ═══════════════════════════════════════════════════════
    LANDING SCREEN
 ════════════════════════════════════════════════════════ */
 
