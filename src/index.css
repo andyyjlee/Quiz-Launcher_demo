@@ -465,6 +465,9 @@ input:focus-visible {
 .card-scroll {
   max-height: min(90vh, calc(100dvh - 100px));
   overflow-y: auto;
+  /* Reserve the scrollbar's track so the 9px bar (see *::-webkit-scrollbar
+     below) never paints over the right edge of the text. */
+  scrollbar-gutter: stable;
   /* Scroll affordance: the fade only paints while content is clipped. */
   background-image: linear-gradient(to top, var(--surface), transparent 42px);
   background-attachment: local;
@@ -495,6 +498,8 @@ input:focus-visible {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* Keep the scrollbar in its own gutter instead of over the text. */
+  scrollbar-gutter: stable;
   /* Same bottom fade as .card-scroll — only visible while clipped. */
   background-image: linear-gradient(to top, var(--surface), transparent 42px);
   background-attachment: local;
@@ -963,6 +968,7 @@ input, textarea { caret-color: var(--focus-ring); }
 .word-reader-scroll {
   max-height: min(68vh, calc(100dvh - 220px));
   overflow-y: auto;
+  scrollbar-gutter: stable;
   margin: 0 -4px;
   padding: 0 4px;
 }

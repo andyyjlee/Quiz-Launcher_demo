@@ -47,14 +47,14 @@ export default function ResultScreen() {
           ~320px ("즉시 재도전 ▶" / "Play Again ▶" overflow at .btn-neo's
           base 1rem). */}
       <div className="flex gap-2 mb-2">
-        <Button className="flex-1 !text-[0.85rem]" onClick={() => setScreen('game')}>
+        <Button className="flex-1 !text-[0.85rem] !py-[9px]" onClick={() => setScreen('game')}>
           {t('result_retry_quick', lang)}
         </Button>
-        <Button variant="plain" className="flex-1 !text-[0.85rem]" onClick={() => setScreen('start')}>
+        <Button variant="plain" className="flex-1 !text-[0.85rem] !py-[9px]" onClick={() => setScreen('start')}>
           {t('result_retry_settings', lang)}
         </Button>
       </div>
-      <Button variant="plain" onClick={() => setScreen('landing')}>
+      <Button variant="plain" className="!text-[0.85rem] !py-[9px]" onClick={() => setScreen('landing')}>
         {t('home', lang)}
       </Button>
     </>
