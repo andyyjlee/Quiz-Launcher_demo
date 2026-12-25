@@ -350,3 +350,11 @@ describe('groupIntoGrid', () => {
     expect(groupIntoGrid(withSpace)).toEqual([['A B']])
   })
 })
+
+describe('CSV encoding', () => {
+  it("reads Korean Excel's CP949 files as well as UTF-8", async () => {
+    const cp949 = new Uint8Array([0x64, 0x6f, 0x67, 0x2c, 0xb0, 0xb3, 0x0a]) // dog,개
+    expect(await parseFile(new File([cp949], 'a.csv'))).toEqual([['dog', '개']])
+    expect(await parseFile(new File(['\uFEFFdog,개\n'], 'b.csv'))).toEqual([['dog', '개']])
+  })
+})

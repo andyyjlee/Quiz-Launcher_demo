@@ -216,12 +216,19 @@ async function parsePdfRows(file: File): Promise<string[][]> {
   return allRows
 }
 
+// Korean Excel's plain "CSV" is CP949, not UTF-8. (`euc-kr` is the web
+// platform's label for CP949.)
+export function decodeCsv(buf: ArrayBuffer): string {
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(buf) }
+  catch { return new TextDecoder('euc-kr').decode(buf) }
+}
+
 export async function parseFile(file: File): Promise<string[][]> {
   const ext = file.name.split('.').pop()?.toLowerCase() ?? ''
 
   if (ext === 'csv') {
     const { default: Papa } = await import('papaparse')
-    const text = await file.text()
+    const text = decodeCsv(await file.arrayBuffer())
     const result = Papa.parse<string[]>(text, { skipEmptyLines: true })
     return result.data
   }

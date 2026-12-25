@@ -1,6 +1,7 @@
 import { useApp } from '../../context/AppContext'
 import { t } from '../../i18n'
-import { loadWrongWords, REVIEW_LIST_ID } from '../../utils/storage'
+import { buildReviewList, dueReviewItems, nextReview } from '../../utils/storage'
+import { reviewDayLabel } from '../../utils/reviewLabel'
 import Card from '../ui/Card'
 
 function IconPlay() {
@@ -47,18 +48,11 @@ function IconGear() {
 
 export default function LandingScreen() {
   const { lang, setScreen, setCurrentList } = useApp()
-  const wrongWords = loadWrongWords()
-  const hasEnough = wrongWords.length >= 4
+  const dueCount = dueReviewItems().length
+  const hasDue = dueCount > 0
 
   function startReview() {
-    setCurrentList({
-      id: REVIEW_LIST_ID,
-      name: t('review_list_name', lang),
-      builtin: false,
-      hasCategories: false,
-      createdAt: null,
-      words: wrongWords,
-    })
+    setCurrentList(buildReviewList(t('review_list_name', lang)))
     setScreen('start')
   }
 
@@ -99,14 +93,14 @@ export default function LandingScreen() {
       <div className="landing-secondary-row">
         <button
           className="btn-secondary-outline"
-          onClick={hasEnough ? startReview : undefined}
-          disabled={!hasEnough}
-          aria-describedby={!hasEnough ? 'review-hint' : undefined}
+          onClick={hasDue ? startReview : undefined}
+          disabled={!hasDue}
+          aria-describedby={!hasDue ? 'review-hint' : undefined}
         >
           <IconBook />
           <span>{t('nav_review', lang)}</span>
-          {hasEnough && (
-            <span className="landing-badge-count">{wrongWords.length}</span>
+          {hasDue && (
+            <span className="landing-badge-count">{dueCount}</span>
           )}
         </button>
         <button
@@ -120,9 +114,9 @@ export default function LandingScreen() {
 
       {/* This used to be a title attribute — a hover tooltip, on a
           mobile-first product, i.e. invisible to the whole audience. */}
-      {!hasEnough && (
+      {!hasDue && (
         <p id="review-hint" className="landing-hint">
-          {t('review_progress_hint', lang).replace('{n}', String(wrongWords.length))}
+          {reviewDayLabel(nextReview(), lang)}
         </p>
       )}
     </Card>

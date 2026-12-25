@@ -15,7 +15,7 @@ export const DAILY_LOOKUP_CAP = 50
 // at this gap never outruns the shared per-minute budget on its own.
 export const MIN_GAP_MS = 4000
 
-function localDay(d: Date): string {
+export function localDay(d: Date): string {
   const y = d.getFullYear()
   const m = String(d.getMonth() + 1).padStart(2, '0')
   const day = String(d.getDate()).padStart(2, '0')

@@ -6,6 +6,13 @@ import {
   addWordToList,
   loadCustomWordLists,
   saveCustomWordLists,
+  buildReviewList,
+  dueReviewItems,
+  loadReviewItems,
+  nextReview,
+  recordMiss,
+  recordReviewCorrect,
+  removeReviewForList,
 } from './storage'
 
 function memoryStorage(): Storage {
@@ -31,7 +38,7 @@ afterEach(() => {
 
 describe('createAiWordList', () => {
   it('creates a custom list seeded with a single word and persists it', () => {
-    const list = createAiWordList('내 사전', 'ja', { word: '犬', meaning: '개', pos: '명사', ex: '犬が走る。', exKo: '개가 달린다.' })
+    const list = createAiWordList('내 사전', 'ja', { word: '犬', meaning: '개', pos: '명사', ex: '犬が走る。', exKo: '개가 달린다.' })!
 
     expect(list.id).toMatch(/^wl_/)
     expect(list.builtin).toBe(false)
@@ -46,7 +53,7 @@ describe('createAiWordList', () => {
   })
 
   it('does not enforce the 4-word upload minimum', () => {
-    const list = createAiWordList('한 단어짜리', 'de', w('Hund', '개'))
+    const list = createAiWordList('한 단어짜리', 'de', w('Hund', '개'))!
     expect(list.words).toHaveLength(1)
     expect(loadCustomWordLists()).toHaveLength(1)
   })
@@ -60,7 +67,7 @@ describe('createAiWordList', () => {
 
 describe('addWordToList', () => {
   it('appends a new word to an existing custom list', () => {
-    const list = createAiWordList('사전', 'ja', w('犬', '개'))
+    const list = createAiWordList('사전', 'ja', w('犬', '개'))!
     const outcome = addWordToList(list.id, w('猫', '고양이'), { overwrite: false })
 
     expect(outcome).toBe('added')
@@ -68,7 +75,7 @@ describe('addWordToList', () => {
   })
 
   it('returns "duplicate" and writes nothing when the word exists and overwrite is false', () => {
-    const list = createAiWordList('사전', 'ja', w('犬', '개'))
+    const list = createAiWordList('사전', 'ja', w('犬', '개'))!
     const outcome = addWordToList(list.id, { word: '犬', meaning: '강아지 (덮어쓰기 시도)' }, { overwrite: false })
 
     expect(outcome).toBe('duplicate')
@@ -78,7 +85,7 @@ describe('addWordToList', () => {
   })
 
   it('replaces the existing entry when overwrite is true', () => {
-    const list = createAiWordList('사전', 'ja', w('犬', '개'))
+    const list = createAiWordList('사전', 'ja', w('犬', '개'))!
     const outcome = addWordToList(list.id, { word: '犬', meaning: '개, 강아지', pos: '명사' }, { overwrite: true })
 
     expect(outcome).toBe('overwritten')
@@ -97,5 +104,70 @@ describe('addWordToList', () => {
     saveCustomWordLists([])
     expect(() => addWordToList('wl_missing', w('犬', '개'), { overwrite: false }))
       .toThrow(/not found/)
+  })
+})
+
+describe('failed writes', () => {
+  it('reports failure instead of pretending the word was saved', () => {
+    const list = createAiWordList('A', 'en', w('dog', '개'))!
+    vi.spyOn(localStorage, 'setItem').mockImplementation(() => { throw new Error('full') })
+    expect(createAiWordList('B', 'en', w('cat', '고양이'))).toBeNull()
+    expect(addWordToList(list.id, w('cat', '고양이'), { overwrite: false })).toBe('failed')
+    expect(addWordToList(list.id, w('dog', '강아지'), { overwrite: true })).toBe('failed')
+  })
+})
+
+describe('spaced review', () => {
+  beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date(2026, 11, 30, 23, 50)) })
+  afterEach(() => { vi.useRealTimers() })
+  const day = (d: number) => vi.setSystemTime(new Date(2026, 11, 30 + d, 0, 5))
+
+  it('returns after 1, 3 and 7 days, then graduates', () => {
+    recordMiss(w('dog', '개'), 'wl_1')
+    expect(dueReviewItems()).toEqual([])
+    expect(nextReview()).toEqual({ days: 1, count: 1 })
+    day(1) // minutes later, but past local midnight and into a new year soon
+    recordReviewCorrect(dueReviewItems()[0])
+    expect(nextReview()).toEqual({ days: 3, count: 1 })
+    day(4)
+    recordReviewCorrect(dueReviewItems()[0])
+    expect(nextReview()).toEqual({ days: 7, count: 1 })
+    day(11)
+    recordReviewCorrect(dueReviewItems()[0])
+    expect(loadReviewItems()).toEqual([])
+  })
+
+  it('a miss restarts the word, and answering it later that day does not advance it', () => {
+    recordMiss(w('dog', '개'), 'wl_1')
+    day(1); recordReviewCorrect(dueReviewItems()[0])
+    day(4)
+    const item = dueReviewItems()[0]
+    recordMiss(item)
+    recordReviewCorrect(item)
+    expect(loadReviewItems()).toMatchObject([{ word: 'dog', listId: 'wl_1', stage: 0 }])
+    expect(nextReview()).toEqual({ days: 1, count: 1 })
+  })
+
+  it('treats words saved by the old version as due now and schedules them', () => {
+    localStorage.setItem('vocabgame_wrongwords_v1', JSON.stringify([w('old', '낡은')]))
+    expect(buildReviewList('r').words).toHaveLength(1)
+    recordReviewCorrect(dueReviewItems()[0])
+    expect(nextReview()).toEqual({ days: 3, count: 1 })
+    recordMiss(w('old', '낡은'), 'wl_1')
+    expect(loadReviewItems()).toHaveLength(1)
+  })
+
+  it('keeps the same word from two lists apart when one list is deleted', () => {
+    recordMiss(w('die', '죽다'), 'wl_en')
+    recordMiss(w('die', '그'), 'wl_de')
+    removeReviewForList('wl_en')
+    expect(loadReviewItems().map(i => i.meaning)).toEqual(['그'])
+  })
+
+  it('updates the review copy when AI overwrites the word', () => {
+    const list = createAiWordList('A', 'en', w('dog', '틀린 뜻'))!
+    recordMiss(list.words[0], list.id)
+    addWordToList(list.id, w('dog', '개'), { overwrite: true })
+    expect(loadReviewItems()[0].meaning).toBe('개')
   })
 })

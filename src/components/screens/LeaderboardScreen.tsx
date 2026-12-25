@@ -1,6 +1,6 @@
 import { useApp } from '../../context/AppContext'
 import { t } from '../../i18n'
-import { loadScores, loadWrongWords, getProgress } from '../../utils/storage'
+import { loadScores, loadReviewItems, getProgress } from '../../utils/storage'
 import { BUILTIN_LIST_ID } from '../../data/builtinWords'
 import type { Lang } from '../../types'
 import Card from '../ui/Card'
@@ -43,7 +43,7 @@ function formatDate(iso: string, lang: string) {
 export default function LeaderboardScreen() {
   const { lang, setScreen } = useApp()
   const scores = loadScores()
-  const wrongWords = loadWrongWords()
+  const wrongWords = loadReviewItems()
   const progress = getProgress(BUILTIN_LIST_ID)
   const progressPct = Math.min(100, Math.round(progress.plays / 30 * 100))
 

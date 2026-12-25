@@ -1,11 +1,12 @@
-import type { Progress, ScoreEntry, Word, WordList } from '../types'
+import type { Progress, ReviewItem, ScoreEntry, Word, WordList } from '../types'
+import { localDay } from '../lib/aidictLimits'
 import { BUILTIN_LIST_ID, getBuiltinList } from '../data/builtinWords'
 
 const SETTINGS_KEY    = 'vocabgame_settings_v1'
-const WORDLISTS_KEY   = 'vocabgame_wordlists_v1'
-const PROGRESS_KEY    = 'vocabgame_progress_v1'
-const SCORES_KEY      = 'vocabgame_scores_v1'
-const WRONG_WORDS_KEY = 'vocabgame_wrongwords_v1'
+export const WORDLISTS_KEY   = 'vocabgame_wordlists_v1'
+export const PROGRESS_KEY    = 'vocabgame_progress_v1'
+export const SCORES_KEY      = 'vocabgame_scores_v1'
+export const WRONG_WORDS_KEY = 'vocabgame_wrongwords_v1'
 
 export const REVIEW_LIST_ID = 'review-wrong-words'
 
@@ -40,8 +41,12 @@ export function loadCustomWordLists(): WordList[] {
   try { return JSON.parse(localStorage.getItem(WORDLISTS_KEY) ?? 'null') || [] }
   catch { return [] }
 }
-export function saveCustomWordLists(arr: WordList[]) {
-  try { localStorage.setItem(WORDLISTS_KEY, JSON.stringify(arr)) } catch { /* noop */ }
+/** False when the browser refused the write (storage full or blocked). */
+export function saveCustomWordLists(arr: WordList[]): boolean {
+  try {
+    localStorage.setItem(WORDLISTS_KEY, JSON.stringify(arr))
+    return true
+  } catch { return false }
 }
 export function loadAllWordLists(): WordList[] {
   return [getBuiltinList(), ...loadCustomWordLists()]
@@ -49,8 +54,8 @@ export function loadAllWordLists(): WordList[] {
 
 // AI dictionary: create a fresh custom list seeded with one word.
 // The 4-word minimum is an upload-flow rule only; a dictionary list grows
-// one lookup at a time, so it is not enforced here.
-export function createAiWordList(name: string, language: string, first: Word): WordList {
+// one lookup at a time, so it is not enforced here. Null when it cannot be saved.
+export function createAiWordList(name: string, language: string, first: Word): WordList | null {
   const list: WordList = {
     id: 'wl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
     name,
@@ -62,11 +67,10 @@ export function createAiWordList(name: string, language: string, first: Word): W
   }
   const custom = loadCustomWordLists()
   custom.push(list)
-  saveCustomWordLists(custom)
-  return list
+  return saveCustomWordLists(custom) ? list : null
 }
 
-export type AddWordOutcome = 'added' | 'overwritten' | 'duplicate'
+export type AddWordOutcome = 'added' | 'overwritten' | 'duplicate' | 'failed'
 
 // AI dictionary: append one word to an existing custom list, keyed by `word`.
 // Returns 'duplicate' (and writes nothing) when the word is already present
@@ -85,16 +89,18 @@ export function addWordToList(
   if (idx >= 0) {
     if (!opts.overwrite) return 'duplicate'
     list.words[idx] = word
-    saveCustomWordLists(custom)
+    if (!saveCustomWordLists(custom)) return 'failed'
+    // Review keeps its own copy of the word, so it needs the new meaning too.
+    saveReviewItems(loadReviewItems().map(i =>
+      i.listId === listId && i.word === word.word ? { ...i, ...word } : i))
     return 'overwritten'
   }
   list.words.push(word)
-  saveCustomWordLists(custom)
-  return 'added'
+  return saveCustomWordLists(custom) ? 'added' : 'failed'
 }
 
 // Progress
-function loadAllProgress(): Record<string, Progress> {
+export function loadAllProgress(): Record<string, Progress> {
   try { return JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? 'null') || {} }
   catch { return {} }
 }
@@ -113,8 +119,8 @@ export function deleteProgress(listId: string) {
 }
 
 // Known words (per-list "I've memorized this" marks, persisted across sessions)
-const KNOWN_WORDS_KEY = 'vocabgame_knownwords_v1'
-function loadAllKnownWords(): Record<string, string[]> {
+export const KNOWN_WORDS_KEY = 'vocabgame_knownwords_v1'
+export function loadAllKnownWords(): Record<string, string[]> {
   try { return JSON.parse(localStorage.getItem(KNOWN_WORDS_KEY) ?? 'null') || {} }
   catch { return {} }
 }
@@ -151,25 +157,66 @@ export function removeScoresForList(listId: string) {
   try { localStorage.setItem(SCORES_KEY, JSON.stringify(scores)) } catch { /* noop */ }
 }
 
-// Wrong words (persistent across sessions)
-export function loadWrongWords(): Word[] {
+// Spaced review: a missed word comes back after 1, 3, then 7 days. Three
+// on-time correct answers graduate it; any miss sends it back to the start.
+export const REVIEW_INTERVALS = [1, 3, 7]
+
+export function loadReviewItems(): ReviewItem[] {
   try { return JSON.parse(localStorage.getItem(WRONG_WORDS_KEY) ?? 'null') || [] }
   catch { return [] }
 }
-
-export function addWrongWords(words: Word[]) {
-  if (words.length === 0) return
-  const existing = loadWrongWords()
-  const map = new Map(existing.map(w => [w.word, w]))
-  words.forEach(w => map.set(w.word, w))
-  try { localStorage.setItem(WRONG_WORDS_KEY, JSON.stringify([...map.values()])) } catch { /* noop */ }
+function saveReviewItems(items: ReviewItem[]) {
+  try { localStorage.setItem(WRONG_WORDS_KEY, JSON.stringify(items)) } catch { /* noop */ }
 }
 
-export function removeCorrectWords(wordKeys: string[]) {
-  if (wordKeys.length === 0) return
-  const toRemove = new Set(wordKeys)
-  const updated = loadWrongWords().filter(w => !toRemove.has(w.word))
-  try { localStorage.setItem(WRONG_WORDS_KEY, JSON.stringify(updated)) } catch { /* noop */ }
+function dayFromNow(days: number): string {
+  const d = new Date()
+  d.setDate(d.getDate() + days)
+  return localDay(d)
+}
+const isDue = (item: ReviewItem) => (item.due ?? '') <= localDay(new Date())
+
+export function dueReviewItems(): ReviewItem[] {
+  return loadReviewItems().filter(isDue)
+}
+
+/** The nearest future review day and how many words wait on it. */
+export function nextReview(): { days: number; count: number } | null {
+  const future = loadReviewItems().filter(i => !isDue(i)).map(i => i.due!).sort()
+  if (future.length === 0) return null
+  const days = Math.round((Date.parse(future[0]) - Date.parse(localDay(new Date()))) / 86_400_000)
+  return { days, count: future.filter(d => d === future[0]).length }
+}
+
+export function buildReviewList(name: string): WordList {
+  return {
+    id: REVIEW_LIST_ID, name, builtin: false, hasCategories: false, createdAt: null,
+    words: dueReviewItems(),
+  }
+}
+
+// An entry without a listId predates scheduling; it matches on word + meaning.
+function sameReviewWord(item: ReviewItem, word: Word, listId?: string): boolean {
+  return item.word === word.word &&
+    (item.listId === listId || (!item.listId && item.meaning === word.meaning))
+}
+
+export function recordMiss(word: ReviewItem, listId: string | undefined = word.listId) {
+  const rest = loadReviewItems().filter(i => !sameReviewWord(i, word, listId))
+  saveReviewItems([...rest, { ...word, listId, stage: 0, due: dayFromNow(REVIEW_INTERVALS[0]) }])
+}
+
+/** Correct answer in a review. A word not due (already missed today) stays put. */
+export function recordReviewCorrect(word: ReviewItem) {
+  saveReviewItems(loadReviewItems().flatMap(i => {
+    if (!sameReviewWord(i, word, word.listId) || !isDue(i)) return [i]
+    const stage = (i.stage ?? 0) + 1
+    return stage >= REVIEW_INTERVALS.length ? [] : [{ ...i, stage, due: dayFromNow(REVIEW_INTERVALS[stage]) }]
+  }))
+}
+
+export function removeReviewForList(listId: string) {
+  saveReviewItems(loadReviewItems().filter(i => i.listId !== listId))
 }
 
 export { BUILTIN_LIST_ID }

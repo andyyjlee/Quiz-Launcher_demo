@@ -50,6 +50,9 @@ export default function AiDictScreen() {
   const [newName, setNewName] = useState('')
   const [saveMsg, setSaveMsg] = useState('')
   const [dupPending, setDupPending] = useState(false)
+  const [saveFailed, setSaveFailed] = useState(false)
+  // What the shown result is for; the input may have been edited since.
+  const [looked, setLooked] = useState({ word: '', lang: 'ja' })
 
   // Quota guards for the shared free-tier key.
   const [dailyLeft, setDailyLeft] = useState(() => remainingToday())
@@ -78,7 +81,10 @@ export default function AiDictScreen() {
     setPhase('loading')
     setSaveMsg('')
     setDupPending(false)
+    setSaveFailed(false)
     setResult(null)
+    const query = { word: word.trim(), lang: effectiveLang }
+    setLooked(query)
 
     // Start the spacing timer as soon as the request goes out, and persist the
     // timestamp so the gap outlives a screen change.
@@ -86,8 +92,8 @@ export default function AiDictScreen() {
     setCooldownMs(MIN_GAP_MS)
 
     const outcome = await requestDefinition({
-      word: word.trim(),
-      wordLang: effectiveLang,
+      word: query.word,
+      wordLang: query.lang,
       uiLang: lang,
     })
 
@@ -108,7 +114,7 @@ export default function AiDictScreen() {
 
   function builtWord(): Word {
     return {
-      word: word.trim(),
+      word: looked.word,
       meaning: result!.meaning,
       pos: result!.pos,
       ex: result!.ex,
@@ -117,19 +123,25 @@ export default function AiDictScreen() {
   }
 
   function announceSaved() {
-    setSaveMsg(t('aidict_saved', lang).replace('{word}', word.trim()))
+    setSaveMsg(t('aidict_saved', lang).replace('{word}', looked.word))
     setDupPending(false)
   }
 
   function doSave() {
     if (!result) return
+    setSaveFailed(false)
     if (target === NEW_LIST) {
       const name = newName.trim()
       if (!name) {
         setSaveMsg(t('aidict_new_name_required', lang))
         return
       }
-      const created = createAiWordList(name, effectiveLang || 'ja', builtWord())
+      const created = createAiWordList(name, looked.lang, builtWord())
+      if (!created) {
+        setSaveMsg('')
+        setSaveFailed(true)
+        return
+      }
       setListVersion(v => v + 1)
       setNewName('')
       setTarget(created.id)
@@ -141,12 +153,14 @@ export default function AiDictScreen() {
       setDupPending(true)
       return
     }
-    announceSaved()
+    if (outcome === 'failed') setSaveFailed(true)
+    else announceSaved()
   }
 
   function doOverwrite() {
-    addWordToList(target, builtWord(), { overwrite: true })
-    announceSaved()
+    setSaveFailed(false)
+    if (addWordToList(target, builtWord(), { overwrite: true }) === 'failed') setSaveFailed(true)
+    else announceSaved()
   }
 
   function lookupAnother() {
@@ -190,6 +204,7 @@ export default function AiDictScreen() {
       <input
         type="text"
         value={word}
+        maxLength={100}
         onChange={e => setWord(e.target.value)}
         onKeyDown={e => { if (e.key === 'Enter') doLookup() }}
         placeholder={t('aidict_word_placeholder', lang)}
@@ -211,6 +226,7 @@ export default function AiDictScreen() {
         <input
           type="text"
           value={customLang}
+          maxLength={50}
           onChange={e => setCustomLang(e.target.value)}
           placeholder={t('upload_language_other_placeholder', lang)}
           className={`${inputClass} mb-3`}
@@ -233,7 +249,7 @@ export default function AiDictScreen() {
           className="mt-4 px-3 py-3 rounded-[10px] border-[3px]"
           style={{ background: 'var(--surface)', borderColor: 'var(--border-strong)', boxShadow: 'var(--shadow-md)' }}
         >
-          <div className="font-black text-[1.15rem] mb-2">{word.trim()}</div>
+          <div className="font-black text-[1.15rem] mb-2">{looked.word}</div>
 
           <dl className="text-[0.86rem] leading-relaxed">
             <dt className="font-bold inline">{t('aidict_result_meaning', lang)}: </dt>
@@ -252,7 +268,7 @@ export default function AiDictScreen() {
           <label className="block text-[0.8rem] font-bold mt-4 mb-1">{t('aidict_target_label', lang)}</label>
           <select
             value={target}
-            onChange={e => { setTarget(e.target.value); setSaveMsg(''); setDupPending(false) }}
+            onChange={e => { setTarget(e.target.value); setSaveMsg(''); setSaveFailed(false); setDupPending(false) }}
             className={`${inputClass} mb-2`}
           >
             <option value={NEW_LIST}>{t('aidict_target_new', lang)}</option>
@@ -277,7 +293,7 @@ export default function AiDictScreen() {
               className="mt-1 text-[0.82rem] font-bold px-3 py-2 rounded-[8px] border-2"
               style={{ borderColor: 'var(--border-strong)', background: 'var(--badge-bg)' }}
             >
-              {t('aidict_dup_body', lang).replace('{word}', word.trim())}
+              {t('aidict_dup_body', lang).replace('{word}', looked.word)}
               <div className="flex gap-2 mt-2">
                 <Button variant="danger" className="!py-[8px] !text-[0.8rem]" onClick={doOverwrite}>
                   {t('aidict_dup_overwrite', lang)}
@@ -293,6 +309,11 @@ export default function AiDictScreen() {
             </Button>
           )}
 
+          {saveFailed && (
+            <p role="alert" className="mt-3 text-[0.82rem] font-bold" style={{ color: 'var(--color-danger)' }}>
+              {t('save_failed', lang)}
+            </p>
+          )}
           {saveMsg && (
             <div className="mt-3" role="status">
               <div className="text-[0.82rem] font-bold" style={{ color: 'var(--color-primary)' }}>

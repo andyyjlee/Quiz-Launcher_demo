@@ -79,7 +79,10 @@ export default function UploadScreen() {
     }
     const custom = loadCustomWordLists()
     custom.push(newList)
-    saveCustomWordLists(custom)
+    if (!saveCustomWordLists(custom)) {
+      setStatus({ msg: t('save_failed', lang), ok: false })
+      return
+    }
     setCurrentList(newList)
     setScreen('start')
   }

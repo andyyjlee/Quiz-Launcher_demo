@@ -32,20 +32,29 @@ interface UseGameLogicOptions extends Callbacks {
   timeLimitEnabled: boolean
   infiniteLivesEnabled: boolean
   lang: Lang
+  /** Freezes the countdown and ignores answers. */
+  paused: boolean
+  /** Spaced review: a missed word returns at the end until it is answered. */
+  review: boolean
+  /** Source of wrong options when the played words alone can't fill them. */
+  distractorWords: Word[]
 }
 
 export function useGameLogic({
   wordList, selectedMode, timeLimitEnabled, infiniteLivesEnabled, lang,
-  onGameOver, onCorrect, onWrong, onLevelUp, onDanger, onShake, onShakeBig,
+  paused, review, distractorWords,
+  onGameOver, onCorrect, onWrong, onWrongWord, onLevelUp, onDanger, onShake, onShakeBig,
 }: UseGameLogicOptions) {
   const langRef = useRef<Lang>(lang)
   langRef.current = lang
   const infiniteLivesRef = useRef(infiniteLivesEnabled)
   infiniteLivesRef.current = infiniteLivesEnabled
+  const pausedRef = useRef(paused)
+  pausedRef.current = paused
 
   // ── Always-fresh callbacks (no stale-closure risk) ──────────────────
-  const cbRef = useRef<Callbacks>({ onGameOver, onCorrect, onWrong, onLevelUp, onDanger, onShake, onShakeBig })
-  cbRef.current = { onGameOver, onCorrect, onWrong, onLevelUp, onDanger, onShake, onShakeBig }
+  const cbRef = useRef<Callbacks>({ onGameOver, onCorrect, onWrong, onWrongWord, onLevelUp, onDanger, onShake, onShakeBig })
+  cbRef.current = { onGameOver, onCorrect, onWrong, onWrongWord, onLevelUp, onDanger, onShake, onShakeBig }
 
   // ── Mutable game state in refs (survives re-renders without causing them) ─
   const poolRef        = useRef<Word[]>([])
@@ -61,6 +70,7 @@ export function useGameLogic({
   const correctLogRef  = useRef<Word[]>([])
   const answeredRef    = useRef(false)
   const timerRafRef    = useRef<number | null>(null)
+  const nextStepRef    = useRef<number | undefined>(undefined)
   const timeLimitRef   = useRef(timeLimitEnabled)
   timeLimitRef.current = timeLimitEnabled
 
@@ -82,6 +92,12 @@ export function useGameLogic({
   const optionBtnsRef   = useRef<(HTMLButtonElement | null)[]>([])
 
   // Helpers
+  // A leftover next-question timeout would keep the run playing after it ended.
+  function cancelPending() {
+    if (timerRafRef.current) cancelAnimationFrame(timerRafRef.current)
+    window.clearTimeout(nextStepRef.current)
+  }
+
   function buildPool(): Word[] {
     return selectedMode === 'all'
       ? wordList.words.slice()
@@ -95,8 +111,10 @@ export function useGameLogic({
 
   function pickDistractors(item: Word, n: number): string[] {
     const correctMeaning = getMeaning(item, langRef.current)
-    const others = poolRef.current.filter(w => getMeaning(w, langRef.current) !== correctMeaning)
-    return shuffle(others).slice(0, n).map(w => getMeaning(w, langRef.current))
+    const meanings = [...shuffle(poolRef.current), ...shuffle(distractorWords)]
+      .map(w => getMeaning(w, langRef.current))
+      .filter(m => m !== correctMeaning)
+    return [...new Set(meanings)].slice(0, n)
   }
 
   function countUpScore(from: number, to: number, duration: number) {
@@ -159,17 +177,18 @@ export function useGameLogic({
       cbRef.current.onWrong()
       wrongLogRef.current.push(item)
       cbRef.current.onWrongWord?.(item)
+      if (review) orderRef.current.push(orderRef.current[qIndexRef.current])
       if (!infiniteLivesRef.current) {
         livesRef.current--
         setLives(livesRef.current)
       }
     }
 
-    setTimeout(() => {
+    nextStepRef.current = window.setTimeout(() => {
       qIndexRef.current++
       if (!infiniteLivesRef.current && livesRef.current <= 0) {
         cbRef.current.onShakeBig()
-        setTimeout(() => {
+        nextStepRef.current = window.setTimeout(() => {
           cbRef.current.onGameOver({
             score: scoreRef.current,
             bestStreakRun: bestStreakRef.current,
@@ -219,7 +238,7 @@ export function useGameLogic({
     const newOpts: OptionState[] = rawOpts.map(text => ({ text, state: 'idle' as const }))
 
     if (missStreakRef.current >= 2) {
-      const wrongIdxs = newOpts.map((o, i) => ({ o, i })).filter(({ o }) => o.text !== item.meaning).map(({ i }) => i)
+      const wrongIdxs = newOpts.map((o, i) => ({ o, i })).filter(({ o }) => o.text !== getMeaning(item, langRef.current)).map(({ i }) => i)
       const hintIdx = shuffle(wrongIdxs)[0]
       if (hintIdx !== undefined) newOpts[hintIdx].state = 'hint'
     }
@@ -229,12 +248,16 @@ export function useGameLogic({
 
     if (timeLimitRef.current) {
       const duration   = feverLeftRef.current > 0 ? 6500 : Math.max(3000, 6500 - streakRef.current * 150)
-      const timerStart = performance.now()
+      let last    = performance.now()
+      let elapsed = 0
       let dangerPlayed = false
 
       function tick(now: number) {
         if (answeredRef.current) return
-        const elapsed = now - timerStart
+        // Frames stop while the app is in the background; the cap keeps that
+        // gap from being charged to the player in one jump.
+        if (!pausedRef.current) elapsed += Math.max(0, Math.min(now - last, 250))
+        last = now
         const pct     = Math.max(0, 1 - elapsed / duration)
         setTimerPct(pct)
         if (pct < 0.2 && !dangerPlayed) { dangerPlayed = true; cbRef.current.onDanger() }
@@ -249,6 +272,7 @@ export function useGameLogic({
   nextQuestionRef.current = nextQuestion
 
   function startGame() {
+    cancelPending()
     poolRef.current      = buildPool()
     scoreRef.current     = 0
     livesRef.current     = 3
@@ -267,7 +291,7 @@ export function useGameLogic({
   // Ends the current run and reports it, instead of discarding it the way
   // a plain Quit does. Used by invincible mode's "finish" action.
   function finishRun() {
-    if (timerRafRef.current) cancelAnimationFrame(timerRafRef.current)
+    cancelPending()
     answeredRef.current = true
     cbRef.current.onGameOver({
       score: scoreRef.current,
@@ -280,7 +304,7 @@ export function useGameLogic({
   }
 
   function answerByIndex(idx: number) {
-    if (answeredRef.current) return
+    if (answeredRef.current || pausedRef.current) return
     const opt = options[idx]
     if (!opt) return
     const currentItem = poolRef.current[orderRef.current[qIndexRef.current]]
@@ -290,7 +314,7 @@ export function useGameLogic({
   }
 
   useEffect(() => {
-    return () => { if (timerRafRef.current) cancelAnimationFrame(timerRafRef.current) }
+    return cancelPending
   }, [])
 
   return {

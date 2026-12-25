@@ -175,7 +175,7 @@ function parseBody(body: unknown): DefineInput | null {
   if (typeof body !== 'object' || body == null) return null
   const { word, wordLang, uiLang } = body as Record<string, unknown>
   if (typeof word !== 'string' || word.trim() === '' || word.trim().length > 100) return null
-  if (typeof wordLang !== 'string' || wordLang.trim() === '') return null
+  if (typeof wordLang !== 'string' || wordLang.trim() === '' || wordLang.trim().length > 50) return null
   if (uiLang !== 'ko' && uiLang !== 'en') return null
   return { word: word.trim(), wordLang: wordLang.trim(), uiLang }
 }

@@ -3,13 +3,15 @@ import { useApp } from '../../context/AppContext'
 import { t } from '../../i18n'
 import {
   loadAllWordLists, loadCustomWordLists, saveCustomWordLists,
-  deleteProgress, removeScoresForList,
+  deleteProgress, removeScoresForList, removeReviewForList, clearKnownWords,
 } from '../../utils/storage'
+import { deliverFile, serializeList } from '../../utils/backup'
 import type { WordList } from '../../types'
 import { wordLanguageLabel } from '../../utils/wordLanguages'
 import Card from '../ui/Card'
 import Button from '../ui/Button'
 import BackButton from '../ui/BackButton'
+import ImportFile from '../ui/ImportFile'
 
 // A quiz needs the correct answer plus 3 distractors; fewer words can't fill
 // the options. Upload enforces this, but AI-dictionary lists can start with 1.
@@ -28,7 +30,7 @@ export default function ListScreen() {
   const { lang, setScreen, setCurrentList } = useApp()
   // Bumped after a delete so the list re-reads storage without the
   // screen ping-pong that used to flash the Landing screen.
-  const [version, setVersion] = useState(0)
+  const [, setVersion] = useState(0)
   const lists = loadAllWordLists()
   const hasCustom = lists.some(l => !l.builtin)
 
@@ -68,6 +70,8 @@ export default function ListScreen() {
     saveCustomWordLists(remaining)
     deleteProgress(list.id)
     removeScoresForList(list.id)
+    removeReviewForList(list.id)
+    clearKnownWords(list.id)
     if (remaining.length === 0) setIsManaging(false)
     setDeletedName(listDisplayName(list))
     setDeleteTarget(null)
@@ -105,11 +109,13 @@ export default function ListScreen() {
       )}
 
       <Card
-        key={version}
         footer={
-          <button className="btn-read" onClick={() => setScreen('upload')}>
-            {t('list_add_btn', lang)}
-          </button>
+          <div className="flex flex-col gap-2">
+            <button className="btn-read" onClick={() => setScreen('upload')}>
+              {t('list_add_btn', lang)}
+            </button>
+            <ImportFile label={t('import_list_open', lang)} onDone={() => setVersion(v => v + 1)} />
+          </div>
         }
       >
         <BackButton onClick={() => setScreen('landing')} label={t('back', lang)} />
@@ -206,6 +212,15 @@ export default function ListScreen() {
                 <span className="text-[0.76rem] py-2" style={{ color: 'var(--ink-muted)' }}>
                   {t('list_too_few', lang).replace('{n}', String(MIN_PLAYABLE_WORDS - list.words.length))}
                 </span>
+              )}
+              {!isManaging && !list.builtin && (
+                <Button
+                  variant="plain"
+                  className="!w-auto !py-[10px] !px-4 !text-[0.82rem] shrink-0"
+                  onClick={() => deliverFile(listDisplayName(list) || t('untitled_list', lang), serializeList(list))}
+                >
+                  {t('list_share_btn', lang)}
+                </Button>
               )}
               {isManaging && !list.builtin && (
                 <Button

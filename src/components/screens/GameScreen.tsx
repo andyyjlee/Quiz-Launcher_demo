@@ -1,25 +1,33 @@
-import { useEffect, useRef, useState, useCallback } from 'react'
+import { useEffect, useMemo, useRef, useState, useCallback } from 'react'
 import { useApp } from '../../context/AppContext'
 import { t, catLabel } from '../../i18n'
 import { useSound } from '../../hooks/useSound'
 import { useParticles } from '../../hooks/useParticles'
 import { useGameLogic } from '../../hooks/useGameLogic'
-import { saveProgress, saveScoreEntry, getProgress, addWrongWords, removeCorrectWords, REVIEW_LIST_ID } from '../../utils/storage'
+import { saveProgress, saveScoreEntry, getProgress, loadAllWordLists, recordMiss, recordReviewCorrect, REVIEW_LIST_ID } from '../../utils/storage'
 import Card from '../ui/Card'
 import Button from '../ui/Button'
 
 export default function GameScreen() {
   const {
-    lang, currentList, selectedMode, timeLimitEnabled, infiniteLivesEnabled,
+    lang, currentList, selectedMode, timeLimitEnabled, infiniteLivesEnabled: infiniteSetting,
     muted, setScreen, setGameResult,
   } = useApp()
+  const isReview = currentList?.id === REVIEW_LIST_ID
+  // A review always runs to the end: three misses would cut off exactly the
+  // words that need it most.
+  const infiniteLivesEnabled = infiniteSetting || isReview
+  const distractorWords = useMemo(
+    () => isReview ? loadAllWordLists().flatMap(l => l.words) : (currentList?.words ?? []),
+    [isReview, currentList],
+  )
 
   const stageRef  = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const quitCancelRef = useRef<HTMLButtonElement>(null)
   const [shakeClass, setShakeClass] = useState('')
   const [feverVisible, setFeverVisible] = useState(false)
-  const [confirmExit, setConfirmExit] = useState(false)
+  const [dialog, setDialog] = useState<'quit' | 'pause' | null>(null)
   const sound    = useSound()
   sound.muted = muted
   const particles = useParticles(canvasRef, stageRef)
@@ -62,6 +70,12 @@ export default function GameScreen() {
     infiniteLivesEnabled: boolean
   }) => {
     if (!currentList) return
+    // Every answer already updated the review schedule; reviews keep no score.
+    if (isReview) {
+      setGameResult({ ...result, newAchievements: [], isNewHighScore: false })
+      setScreen('result')
+      return
+    }
     const progress = getProgress(currentList.id)
     const prevHighScore = progress.highScore
     progress.plays += 1
@@ -87,12 +101,6 @@ export default function GameScreen() {
       }
     }
 
-    // 오답 단어 누적 저장, 복습 모드에서 맞힌 단어는 제거
-    addWrongWords(result.wrongLog)
-    if (currentList.id === REVIEW_LIST_ID) {
-      removeCorrectWords(result.correctLog.map(w => w.word))
-    }
-
     saveProgress(currentList.id, progress)
     if (!result.infiniteLivesEnabled) {
       saveScoreEntry({
@@ -115,7 +123,7 @@ export default function GameScreen() {
       isNewHighScore,
     })
     setScreen('result')
-  }, [currentList, lang, setGameResult, setScreen])
+  }, [currentList, isReview, lang, setGameResult, setScreen])
 
   const {
     score, lives, streak, feverLeft, currentWord, options, timerPct, showExample, answered, questionKey,
@@ -126,13 +134,18 @@ export default function GameScreen() {
     timeLimitEnabled,
     infiniteLivesEnabled,
     lang,
+    paused: dialog !== null,
+    review: isReview,
+    distractorWords,
     onGameOver: handleGameOver,
     onCorrect: (el) => {
+      if (isReview && currentWord) recordReviewCorrect(currentWord)
       sound.correct()
       if (el) particles.burst(el)
     },
     onWrong:     () => sound.wrong(),
-    onWrongWord: infiniteLivesEnabled ? (word) => addWrongWords([word]) : undefined,
+    // Saved on the spot, so quitting early cannot lose it.
+    onWrongWord: (word) => isReview ? recordMiss(word) : recordMiss(word, currentList!.id),
     onLevelUp:   () => { sound.levelup(); triggerFever() },
     onDanger:    () => sound.danger(),
     onShake:     () => shake('small'),
@@ -182,16 +195,26 @@ export default function GameScreen() {
     return () => window.removeEventListener('keydown', onKey)
   }, [answered, options, answerByIndex])
 
-  // Quit dialog: Escape closes it, focus starts on the safe action.
+  // Coming back from another app lands on a pause screen, not a running clock.
   useEffect(() => {
-    if (!confirmExit) return
+    if (!timeLimitEnabled) return
+    function onVisibility() {
+      if (document.hidden) setDialog(d => d ?? 'pause')
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [timeLimitEnabled])
+
+  // Quit / pause dialog: Escape closes it, focus starts on the safe action.
+  useEffect(() => {
+    if (!dialog) return
     quitCancelRef.current?.focus()
     function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') setConfirmExit(false)
+      if (e.key === 'Escape') setDialog(null)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [confirmExit])
+  }, [dialog])
 
   if (!currentList) return null
 
@@ -219,8 +242,8 @@ export default function GameScreen() {
     <div ref={stageRef} className={`w-full max-w-[440px] relative ${shakeClass}`}>
       <canvas ref={canvasRef} id="particleCanvas" />
 
-      {/* 나가기 확인 모달 */}
-      {confirmExit && (
+      {/* 나가기 확인 · 일시정지 모달 */}
+      {dialog && (
         <div
           className="modal-overlay"
           role="dialog"
@@ -228,14 +251,14 @@ export default function GameScreen() {
           aria-labelledby="quit-modal-title"
         >
           <div className="modal-panel">
-            <div id="quit-modal-title" className="modal-title">{t('quit_confirm', lang)}</div>
-            <div className="modal-body">{t('quit_confirm_sub', lang)}</div>
+            <div id="quit-modal-title" className="modal-title">{t(dialog === 'pause' ? 'pause_title' : 'quit_confirm', lang)}</div>
+            {!infiniteLivesEnabled && <div className="modal-body">{t('quit_confirm_sub', lang)}</div>}
             <div className="modal-actions">
-              <Button ref={quitCancelRef} variant="plain" onClick={() => setConfirmExit(false)}>
+              <Button ref={quitCancelRef} variant="plain" onClick={() => setDialog(null)}>
                 {t('quit_no', lang)}
               </Button>
-              <Button variant="danger" onClick={() => setScreen('landing')}>
-                {t('quit_yes', lang)}
+              <Button variant="danger" onClick={() => infiniteLivesEnabled ? finishRun() : setScreen('landing')}>
+                {t(infiniteLivesEnabled ? 'finish_btn' : 'quit_yes', lang)}
               </Button>
             </div>
           </div>
@@ -265,7 +288,7 @@ export default function GameScreen() {
           <div style={{ flex: 1 }}>
             <button
               className="game-quit-btn"
-              onClick={() => infiniteLivesEnabled ? finishRun() : setConfirmExit(true)}
+              onClick={() => infiniteLivesEnabled ? finishRun() : setDialog('quit')}
             >
               {!infiniteLivesEnabled && <IconX />}
               <span>{infiniteLivesEnabled ? t('finish_btn', lang) : t('quit_btn', lang)}</span>

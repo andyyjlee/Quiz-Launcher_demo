@@ -44,13 +44,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [screen, setScreen] = useState<Screen>('landing')
   const [lang, setLangState] = useState<Lang>(initial.lang ?? 'ko')
   const [screenMode, setScreenMode] = useState<ScreenMode>('play')
-  const [currentList, setCurrentList] = useState<WordList | null>(null)
+  const [currentList, setCurrentListState] = useState<WordList | null>(null)
   const [selectedMode, setSelectedMode] = useState('all')
   const [timeLimitEnabled, setTimeLimitEnabledState] = useState(initial.timeLimitEnabled ?? true)
   const [infiniteLivesEnabled, setInfiniteLivesEnabledState] = useState(initial.infiniteLivesEnabled ?? false)
   const [muted, setMutedState] = useState<boolean>(initial.muted ?? false)
   const [theme, setThemeState] = useState<'vintage' | 'clean'>(initial.theme ?? 'clean')
   const [gameResult, setGameResult] = useState<GameResult | null>(null)
+
+  // A category picked for one list may not exist in the next, which left the
+  // game with no questions at all.
+  function setCurrentList(l: WordList) {
+    setCurrentListState(l)
+    setSelectedMode('all')
+  }
 
   function setLang(l: Lang) {
     setLangState(l)

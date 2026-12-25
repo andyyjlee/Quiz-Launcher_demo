@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import {
   buildRequestPayload,
   extractGeminiText,
@@ -178,5 +178,19 @@ describe('handleDefineRequest', () => {
 
   it('exposes a default model id', () => {
     expect(DEFAULT_MODEL).toMatch(/^gemini-/)
+  })
+})
+
+describe('language length limit', () => {
+  it('rejects an oversized language before spending an AI call', async () => {
+    const fetchImpl = vi.fn(async () => ({ status: 429, text: async () => '' }))
+    const send = (n: number) => handleDefineRequest({
+      apiKey: 'k', model: undefined, fetchImpl: fetchImpl as unknown as typeof fetch,
+      body: { word: 'a', wordLang: 'z'.repeat(n), uiLang: 'ko' },
+    })
+    expect((await send(51)).status).toBe(400)
+    expect(fetchImpl).not.toHaveBeenCalled()
+    await send(50)
+    expect(fetchImpl).toHaveBeenCalledOnce()
   })
 })

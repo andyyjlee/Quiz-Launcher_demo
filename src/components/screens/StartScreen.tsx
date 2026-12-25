@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useApp } from '../../context/AppContext'
 import { t, catLabel } from '../../i18n'
-import { getProgress } from '../../utils/storage'
+import { getProgress, REVIEW_LIST_ID } from '../../utils/storage'
 import { CAT_ORDER } from '../../data/builtinWords'
 import Card from '../ui/Card'
 import Button from '../ui/Button'
@@ -20,6 +20,7 @@ export default function StartScreen() {
   }, [currentList, setScreen])
   if (!currentList) return null
 
+  const isReview = currentList.id === REVIEW_LIST_ID
   const progress = getProgress(currentList.id)
   const listName = currentList.builtin ? t('builtin_list_name', lang) : (currentList.name ?? '')
 
@@ -36,9 +37,9 @@ export default function StartScreen() {
 
   return (
     <Card footer={<Button onClick={handleStart}>{t('start_btn', lang)}</Button>}>
-      <BackButton onClick={() => setScreen('list')} label={t('back', lang)} />
+      <BackButton onClick={() => setScreen(isReview ? 'landing' : 'list')} label={t('back', lang)} />
       <h1 className="font-black text-[1.35rem] mb-1 tracking-tight">{listName}</h1>
-      <p className="text-[0.86rem] leading-snug mb-4" style={{ color: 'var(--ink-muted)' }}>{t('start_subtitle', lang)}</p>
+      <p className="text-[0.86rem] leading-snug mb-4" style={{ color: 'var(--ink-muted)' }}>{t(isReview ? 'review_start_subtitle' : 'start_subtitle', lang)}</p>
 
       {currentList.hasCategories && (
         <div className="grid grid-cols-3 gap-2 mb-5">
@@ -65,6 +66,7 @@ export default function StartScreen() {
         </ModeButton>
       </div>
 
+      {!isReview && <>
       <div className="text-[0.8rem] font-bold mt-5 mb-2">{t('infinite_lives_label', lang)}</div>
       <div className="flex gap-2">
         <ModeButton active={infiniteLivesEnabled} onClick={() => setInfiniteLivesEnabled(true)}>
@@ -90,6 +92,7 @@ export default function StartScreen() {
           </>
         )}
       </div>
+      </>}
     </Card>
   )
 }

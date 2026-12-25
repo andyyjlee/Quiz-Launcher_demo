@@ -11,6 +11,15 @@ export interface Word {
   exKo?: string
 }
 
+/** A missed word waiting in spaced review. Entries saved before scheduling
+ *  existed have none of the extra fields and count as due now. */
+export interface ReviewItem extends Word {
+  listId?: string
+  stage?: number
+  /** Local calendar day, YYYY-MM-DD. */
+  due?: string
+}
+
 export interface WordList {
   id: string
   name: string | null
